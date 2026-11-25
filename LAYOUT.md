@@ -10,7 +10,7 @@
 | Names | `manifest.json` and `selldone-layout.json` from the skin (`package` is permanent after the first upload; the `description` must be right on the FIRST upload, Selldone keeps it) |
 | Dev server | port **9180**, shop `toolino-Nz2AovCw` (`.env`); `npm run serve` (launch entry `workbench-layout`) |
 | Skin | Hi-vis orange, Steel blue, Moss, Brick (brand `hivis`), Saira Condensed over IBM Plex Sans, radius 6 / 4 px, basket word "cart" |
-| Layout id | (after the first upload) |
+| Layout id | **55** (domain workbench.selldone.shop, id 1283: pinned to the exact version, mode private; the shop's default untouched; the domain's home is the shop page; custom loading screen from `scripts/loading/config.json`) |
 
 ## What makes it Workbench
 
@@ -59,10 +59,11 @@ Section heads carry a mono number (a CSS counter: a section that hides itself le
 ## Checks
 
 <!-- CHECKS:START -->
-(none yet)
+25 Nov 2026, 1.0.0 on workbench.selldone.shop: the full fast-check suite TOTAL 0 (ring, card-edge, corner, circle, contrast, cart, currency, box, i18n, text-col, shape, underline, variant; 1440, 1024, 820, 390 and the wide widths; dark, light, every palette and custom colours; Arabic). Guest walks, nothing ordered, the cart emptied: the truck to Los Angeles and the pickup point, each to Selldone's payment window at 1440, 1024, 820 and 390 (WALK OK). Every language with a currency (en USD, ar AED, fr EUR, hi INR, zh CNY) at 1440 and 390 on eight pages: no page error, no sideways overflow. Dev: fast checks TOTAL 0, tablet probe TOTAL 0. Production bundle check OK; 275 files; server copy verified (extracting false, error null, shop.js and shop.css equal). After 1.0.0, not released yet: the department rail's plates keep an edge in light mode.
 <!-- CHECKS:END -->
 
 ## Releases
 
 | Version | Date | Layout | Deploy | What |
 | --- | --- | --- | --- | --- |
+| 1.0.0 | 2026-11-25 | 55 | 835 | First release: the Workbench header, footer, spec cards, home, listing with the spec table, product page with the spec sheet, field notes, brands, pickup point and delivery pages; pinned on workbench.selldone.shop only |
