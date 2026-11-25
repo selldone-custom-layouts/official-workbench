@@ -1,0 +1,29 @@
+{
+  "name": "Workbench Pro Tools",
+  "shop": "Toolino",
+  "kind": "Tools · single shop",
+  "summary": "A spec-first pro tool counter, dark by default: a Departments mega menu of spec values, a scoped search, a strip of live spec values, battery platforms, price-drop bento, kit or bare tool, spec cards, a department spec table with a filter bar, a product page that leads with the full spec sheet and a table against similar tools, compare and the whole checkout.",
+  "live": "https://workbench.selldone.shop",
+  "cover": "docs/screenshots/cover.jpg",
+  "screenshots": [
+    "docs/screenshots/desktop-home.jpg",
+    "docs/screenshots/desktop-category.jpg",
+    "docs/screenshots/desktop-product.jpg",
+    "docs/screenshots/desktop-cart.jpg",
+    "docs/screenshots/phone-home.jpg",
+    "docs/screenshots/phone-category.jpg",
+    "docs/screenshots/phone-product.jpg",
+    "docs/screenshots/phone-cart.jpg"
+  ],
+  "tags": [
+    "tools",
+    "hardware",
+    "specifications",
+    "single-vendor",
+    "dark",
+    "rtl"
+  ],
+  "package": "workbench-pro-tools",
+  "base": "selldone/storefront",
+  "status": "draft"
+}

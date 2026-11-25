@@ -1,0 +1,14 @@
+{
+ "name": "Toolino",
+ "art": "none",
+ "bg": "#140e0b",
+ "ink": "#faede8",
+ "muted": "#cabab4",
+ "accent": "#ff9465",
+ "line": "#372b26",
+ "serif": "Saira+Condensed:wght@800",
+ "sans": "IBM+Plex+Sans:wght@700",
+ "serifCss": "\"Saira Condensed\",system-ui,sans-serif",
+ "sansCss": "\"IBM Plex Sans\",system-ui,sans-serif",
+ "nameWeight": 800
+}
