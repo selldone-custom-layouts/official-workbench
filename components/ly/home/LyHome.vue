@@ -26,6 +26,16 @@ import SelectionSection from "./sections/SelectionSection.vue";
 import PhotoBand from "./sections/PhotoBand.vue";
 import MarqueeSection from "./sections/MarqueeSection.vue";
 import JournalSection from "./sections/JournalSection.vue";
+import WbHero from "../workbench/home/WbHero.vue";
+import WbRail from "../workbench/home/WbRail.vue";
+import WbPlatforms from "../workbench/home/WbPlatforms.vue";
+import WbDrops from "../workbench/home/WbDrops.vue";
+import WbKitBare from "../workbench/home/WbKitBare.vue";
+import WbSideBySide from "../workbench/home/WbSideBySide.vue";
+import WbSpecRows from "../workbench/home/WbSpecRows.vue";
+import WbDuo from "../workbench/home/WbDuo.vue";
+import WbBrands from "../workbench/home/WbBrands.vue";
+import WbNotes from "../workbench/home/WbNotes.vue";
 
 /* section id (sections.json) -> its component; the variant is a prop the component draws */
 const REGISTRY = {
@@ -40,6 +50,17 @@ const REGISTRY = {
   photoband: PhotoBand,
   marquee: MarqueeSection,
   journal: JournalSection,
+  /* Workbench: the spec-first tool counter's home (components/ly/workbench/home/) */
+  "wb-hero": WbHero,
+  "wb-rail": WbRail,
+  "wb-platforms": WbPlatforms,
+  "wb-drops": WbDrops,
+  "wb-kitbare": WbKitBare,
+  "wb-sidebyside": WbSideBySide,
+  "wb-specrows": WbSpecRows,
+  "wb-duo": WbDuo,
+  "wb-brands": WbBrands,
+  "wb-notes": WbNotes,
 };
 
 export default {

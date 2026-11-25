@@ -78,14 +78,54 @@
   },
   "home_sections": [
     {
-      "section": "hero",
+      "section": "wb-hero",
+      "variant": "photo",
+      "band": false
+    },
+    {
+      "section": "wb-rail",
+      "variant": "icons",
+      "band": false
+    },
+    {
+      "section": "wb-platforms",
+      "variant": "cards",
+      "band": false
+    },
+    {
+      "section": "wb-drops",
+      "variant": "bento",
+      "band": false
+    },
+    {
+      "section": "wb-kitbare",
       "variant": "split",
       "band": false
     },
     {
-      "section": "journal",
-      "variant": "photo",
-      "band": true
+      "section": "wb-sidebyside",
+      "variant": "table",
+      "band": false
+    },
+    {
+      "section": "wb-specrows",
+      "variant": "two",
+      "band": false
+    },
+    {
+      "section": "wb-duo",
+      "variant": "photos",
+      "band": false
+    },
+    {
+      "section": "wb-brands",
+      "variant": "grid",
+      "band": false
+    },
+    {
+      "section": "wb-notes",
+      "variant": "rows",
+      "band": false
     }
   ],
   "photo_slots": [

@@ -136,25 +136,25 @@ export default {
     shape: path.join(ROOT, "scripts/shape-check.cjs"),
     underline: path.join(ROOT, "scripts/underline-check.cjs"),
   },
-  box: { mega: "[aria-controls=dd-shop]", quick: ".pc-qv", category: CAT },
+  box: { mega: "[aria-controls=dd-shop]", quick: ".wb-qv", category: CAT },
   shape: {
     states(label, w) {
       const s = [];
       if (w <= PHONE) s.push(["menu", ".menu-btn"]);
       else {
         s.push(["shop-menu", "[aria-controls=dd-shop]"]);
-        s.push(["region", ".rg-pill"]);
+        s.push(["region", ".wb-region"]);
       }
-      s.push(["search", "[aria-controls=srch]"]);
+      /* Workbench: the search is always open in the header: focusing it is its state */
+      s.push(["search", "#wb-q"]);
       if (label === "home" || label === "category") s.push(["bag", ".bag-btn"]);
       if (label === "category") {
-        if (w < 1200) s.push(["filter-sheet", ".fbtn"]);
-        s.push(["quick", ".pc-qv"]);
+        s.push(["filter-sheet", ".wb-fb"]);
       }
       if (label === "account") s.push(["signin", "@signin"]);
       return s;
     },
-    scopes: { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".fp.panel", quick: "#qv", signin: "#loginm" },
+    scopes: { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".wb-fd.open .wb-fp", quick: "#qv", signin: "#loginm" },
     signin: () => {
       const b = [...document.querySelectorAll(".acc-nav button, .ly button")].find((x) => /sign in/i.test(x.textContent));
       if (!b) return false;

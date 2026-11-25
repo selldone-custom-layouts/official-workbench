@@ -1,62 +1,47 @@
 <!--
-  The journal (design/blog-b.html, pages-read.js blog,
-  nicdark's classic list): the title band ("The <shop> journal" and a
-  line), the newest post as a wide featured card ("Newest post", its date,
-  title and description, "Read the post"), then "Every post" with a search
-  field (Selldone's own search, by the address's ?search=) and the others
-  in a grid of journal cards. Whatever posts the shop has, newest first;
-  "More posts" reads the next page. A topic, tag, author or search narrows
-  the list and says so in the band. No posts: the mockup's empty card.
+  Workbench: the field notes (design workbench.js blog()): the breadcrumb, the head ("Field notes", or the topic, tag,
+  author or search it is narrowed to), the search (Selldone's own, by the address's ?search=), every post as a dated
+  row (the date in mono, the title in the display face, the cover), newest first; "More posts" reads the next page;
+  the departments as chips under them. No posts: an honest empty card.
 -->
 <template>
   <div class="ly ly-journal">
-    <ly-pt :crumbs="crumbs" :lead="lede" :title="heading" art="whisk" art2="cookie" cls="compact" />
-    <section :aria-label="t('ly.rd.posts', 'Posts')" class="sec-s">
+    <div class="wrap wb-lwrap">
+      <nav :aria-label="t('wb.ls.crumbs', 'Breadcrumb')" class="wb-crumbs">
+        <router-link :to="{ path: '/' }">{{ t("wb.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" />
+        <template v-if="filtered"><router-link :to="journalRoute()">{{ t("wb.ftr.notes", "Field notes") }}</router-link><ly-icon cls="sep" name="right" /></template>
+        <span aria-current="page"><bdi>{{ filtered ? heading : t("wb.ftr.notes", "Field notes") }}</bdi></span>
+      </nav>
+      <div class="wb-lh">
+        <div class="wb-lh-t">
+          <span class="wb-k">{{ t("wb.art.journal", "Journal") }}</span>
+          <h1 class="wb-lh1"><bdi>{{ filtered ? heading : t("wb.ftr.notes", "Field notes") }}</bdi></h1>
+          <p class="wb-ld">{{ filtered ? lede : t("wb.art.notesP", "How to choose, use and look after your tools, written by the shop.") }}</p>
+        </div>
+        <form v-if="articles.length > 1 || filtered" class="bl-s wb-bls" role="search" @submit.prevent="search">
+          <label class="sr" for="bl-q">{{ t("wb.art.search", "Search the field notes") }}</label><ly-icon name="search" /><input
+            id="bl-q"
+            v-model="q"
+            :placeholder="t('wb.art.search', 'Search the field notes')"
+            autocomplete="off"
+            type="search"
+            @input="searchSoon"
+          />
+        </form>
+      </div>
+    </div>
+    <section :aria-label="t('ly.rd.posts', 'Posts')" class="sec-s wb-blog">
       <div class="wrap">
-        <article v-if="feature" class="bf">
-          <router-link :to="postRoute(feature)" aria-hidden="true" class="bf-ph" tabindex="-1">
-            <img v-if="feature.image" :src="image(feature)" :srcset="srcset(feature)" alt="" height="1000" sizes="(max-width: 760px) 92vw, 760px" width="1600" @error="dropSrcset" />
-            <ly-art v-else name="whisk" wrap="ly-bc-art" />
-          </router-link>
-          <div class="bf-tx">
-            <p class="eyebrow">{{ t("ly.rd.newest", "Newest post") }}</p>
-            <p v-if="feature.created_at" class="p-m">
-              <ly-icon name="cal" /><time :datetime="feature.created_at">{{ fmtDate(feature.created_at) }}</time>
-            </p>
-            <h2 class="bf-t">
-              <router-link :to="postRoute(feature)">{{ feature.title }}</router-link>
-            </h2>
-            <p v-if="feature.description" class="bf-d">{{ feature.description }}</p>
-            <router-link :to="postRoute(feature)" class="btn sm">{{ t("ly.rd.readPost", "Read the post") }}</router-link>
-          </div>
-        </article>
-
-        <div v-if="articles.length > 1 || filtered" class="bl-bar">
-          <h2 class="h3x">{{ filtered ? t("ly.rd.matching", "Matching posts") : t("ly.rd.every", "Every post") }}</h2>
-          <form class="bl-s" role="search" @submit.prevent="search">
-            <label class="sr" for="bl-q">{{ t("ly.rd.searchJournal", "Search the journal") }}</label><ly-icon name="search" /><input
-              id="bl-q"
-              v-model="q"
-              :placeholder="t('ly.rd.searchJournal', 'Search the journal')"
-              autocomplete="off"
-              type="search"
-              @input="searchSoon"
-            />
-          </form>
-        </div>
-
-        <div v-if="rest.length" class="bgrid">
-          <ly-post v-for="b in rest" :key="b.id" :post="b" />
-        </div>
-        <div v-else-if="busy && !articles.length" :aria-label="t('ly.rd.loading', 'Loading the journal')" class="bgrid" role="status">
-          <div v-for="n in 3" :key="n" class="bc ly-bc-skel"><span class="bc-ph"></span><span class="ly-sk-l"></span><span class="ly-sk-l -s"></span></div>
+        <wb-note-rows v-if="articles.length" :posts="articles" />
+        <div v-else-if="busy" :aria-label="t('ly.rd.loading', 'Loading the journal')" class="wb-nl" role="status">
+          <span v-for="n in 3" :key="n" class="wb-nl-sk"></span>
         </div>
         <ly-empty
-          v-else-if="!articles.length || filtered"
-          :text="filtered ? t('ly.rd.noMatchP', 'Try a collection name, delivery or pickup.') : t('ly.rd.noPostsP', 'The bakery has not published any posts yet.')"
+          v-else
+          :text="filtered ? t('wb.art.noMatchP', 'Try a tool, a department or a brand.') : t('wb.art.noPostsP', 'The shop has not published any field notes yet.')"
           :title="filtered ? t('ly.rd.noMatchT', 'No post matches this') : t('ly.rd.noPostsT', 'No posts yet')"
           cls="boxed"
-          :icon="filtered ? 'search' : 'chat'"
+          :icon="filtered ? 'search' : 'doc'"
         >
           <template #acts>
             <router-link v-if="filtered" :to="journalRoute()" class="btn">{{ t("ly.rd.allPosts", "All posts") }}</router-link>
@@ -66,6 +51,10 @@
         <div v-if="articles.length && articles.length < total" class="ly-or-more ly-bl-more">
           <button :aria-disabled="busy ? 'true' : undefined" class="btn quiet" type="button" @click="loadMore">{{ t("ly.rd.morePosts", "More posts") }}</button>
         </div>
+        <nav v-if="ly.cats.length" :aria-label="t('wb.hdr.departments', 'Departments')" class="wb-blog-cats">
+          <span class="wb-k">{{ t("wb.hdr.departments", "Departments") }}</span>
+          <router-link v-for="c in ly.cats" :key="c.id" :to="catTo(c)" class="chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
+        </nav>
       </div>
     </section>
   </div>
@@ -77,20 +66,21 @@ import LyArt from "@app-storefront/components/ly/LyArt.vue";
 import LyPost from "@app-storefront/components/ly/read/LyPost.vue";
 import LyPt from "@app-storefront/components/ly/ui/LyPt.vue";
 import LyEmpty from "@app-storefront/components/ly/ui/LyEmpty.vue";
-import { fmtDate } from "@app-storefront/components/ly/ly";
+import WbNoteRows from "@app-storefront/components/ly/workbench/WbNoteRows.vue";
+import { catTitle, catTo, fmtDate, loadDm, ly } from "@app-storefront/components/ly/ly";
 import { dropSrcset, photoSrcset } from "@app-storefront/components/kalio/kalio-catalog";
 import { journalExtra, journalPage, journalRoute, postRoute } from "@app-storefront/components/kalio/pages/kalio-journal";
 import { t } from "@app-storefront/components/kalio/i18n/kalio-i18n";
 
-/* One featured story and a grid of three across: 1 + 12 on the first page. */
-const FIRST = 13;
+/* Twelve rows a page. */
+const FIRST = 12;
 
 export default {
   name: "StorefrontPageBlogsList",
-  components: { LyIcon, LyArt, LyPost, LyPt, LyEmpty },
+  components: { LyIcon, LyArt, LyPost, LyPt, LyEmpty, WbNoteRows },
   inject: ["$shop"],
 
-  data: () => ({ articles: [] as any[], total: 0, busy: false, page: 1, categories: [] as any[], q: "" }),
+  data: () => ({ articles: [] as any[], total: 0, busy: false, page: 1, categories: [] as any[], q: "", ly }),
 
   computed: {
     current_category() {
@@ -155,6 +145,7 @@ export default {
   },
 
   created() {
+    loadDm();
     this.setPageTitle?.(t("bakini.n.rd.journal", "Journal"));
     this.load();
     journalExtra()
@@ -169,6 +160,8 @@ export default {
   methods: {
     t,
     fmtDate,
+    catTitle,
+    catTo,
     /* The search field writes Selldone's ?search= (a pause after typing). */
     searchSoon() {
       clearTimeout(this.timer);

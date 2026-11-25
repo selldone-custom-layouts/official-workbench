@@ -333,13 +333,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         if (w <= PHONE) states.push(["menu", ".menu-btn"]);
         else {
           states.push(["shop-menu", "[aria-controls=dd-shop]"]);
-          states.push(["region", ".rg-pill"]);
+          states.push(["region", ".wb-region"]);
         }
-        states.push(["search", "[aria-controls=srch]"]);
+        states.push(["search", "#wb-q"]);
         if (label === "home" || label === "category") states.push(["bag", ".bag-btn"]);
         if (label === "category") {
-          if (w < 1200) states.push(["filter-sheet", ".fbtn"]);
-          states.push(["quick", ".pc-qv"]);
+          states.push(["filter-sheet", ".wb-fb"]);
         }
         if (label === "account") states.push(["signin", "@signin"]);
         for (const [st, sel] of states) {
@@ -351,7 +350,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             } else await clickVis(sel);
             await sleep(900);
             await report(tag(st), false);
-            const scope = { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".fp.panel", quick: "#qv", signin: "#loginm" }[st];
+            const scope = { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".wb-fd.open .wb-fp", quick: "#qv", signin: "#loginm" }[st];
             await fieldsTest(tag(st + " fields"), scope);
           } catch (e) {
             total++;

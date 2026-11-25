@@ -14,19 +14,23 @@
 
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
   <!--
-    The product page (design/product-b.html,
-    src/pages-product.js): the slim title band with the breadcrumb (Home ›
-    collection › product); the gallery and the sticky buy column
-    (LyProductOverview); the tabs — Description, Additional information,
-    Reviews (LyProductTabs); "Buy together" (this and the best seller of two
-    other collections, LyTogether); "More <collection>" (never this product,
-    a full row of six, three or two). Selldone's own sections for other kinds
-    of product (offers, includes, files, membership, a product landing page)
-    follow when the product has them.
+    Workbench: the product page (design workbench.js product()): the breadcrumb (Home › department › product); the
+    gallery beside the spec sheet and the buy box (LyProductOverview); the lettered sections (LyProductTabs: against
+    similar tools, batteries that fit, overview and the box, reviews); Selldone's own sections for other kinds of
+    product (offers, includes, files, membership, a product landing page) when the product has them; "More in
+    <department>" (never this product, five, four or two).
   -->
   <div class="ly ly-pdp s--product">
     <slot name="header" :center="true"></slot>
-    <ly-pt :crumbs="crumbs" :label="t('ly.pt.crumbs', 'Breadcrumb')" cls="slim" />
+    <div class="wrap wb-lwrap">
+      <nav :aria-label="t('wb.ls.crumbs', 'Breadcrumb')" class="wb-crumbs">
+        <router-link :to="{ path: '/' }">{{ t("wb.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" />
+        <template v-for="(c, i) in crumbs" :key="i"
+          ><router-link v-if="c.to" :to="c.to"><bdi>{{ c.label }}</bdi></router-link><span v-else aria-current="page"><bdi>{{ c.label }}</bdi></span
+          ><ly-icon v-if="i < crumbs.length - 1" cls="sep" name="right"
+        /></template>
+      </nav>
+    </div>
 
     <ly-product-overview v-if="product" :key="product.id" can-buy show-cover @reviews="$refs.tabs?.open('rev')" />
     <section v-else aria-hidden="true" class="pd ly-pd-skel">
@@ -38,7 +42,6 @@
 
     <template v-if="product">
       <ly-product-tabs ref="tabs" :product="product" />
-      <ly-together :product="product" :variant="current_variant" />
 
       <div class="wrap ly-pd-sd">
         <s-product-offers class="s--product-section"></s-product-offers>
@@ -48,13 +51,13 @@
       </div>
       <s-product-landing></s-product-landing>
 
-      <section v-if="more.length" aria-labelledby="more-h" class="sec-s more">
+      <section v-if="more.length" aria-labelledby="more-h" class="wb-psec wb-more-s">
         <div class="wrap">
-          <header class="sec-hd sm">
-            <p class="eyebrow">{{ t("ly.pd.moreEyebrow", "From the same counter") }}</p>
-            <h2 id="more-h" class="h2">{{ t("ly.pd.moreH", "More {name}", { name: catTitle(cat) }) }}</h2>
-          </header>
-          <div class="grid six">
+          <div class="wb-shead">
+            <span aria-hidden="true" class="wb-k wb-num"></span>
+            <h2 id="more-h">{{ t("wb.pd.moreIn", "More in {name}", { name: catTitle(cat) }) }}</h2>
+          </div>
+          <div :class="['grid', 'wb-grid', 'wb-similar', 'n' + more.length]">
             <ly-card v-for="p in more" :key="p.id" :product="p" no-cat />
           </div>
         </div>
@@ -67,9 +70,9 @@
 import NotificationService from "@selldone/components-vue/plugins/notification/NotificationService.ts";
 import LyPt from "../../components/ly/ui/LyPt.vue";
 import LyCard from "../../components/ly/ui/LyCard.vue";
+import LyIcon from "../../components/ly/LyIcon.vue";
 import LyProductOverview from "../../components/ly/product/LyProductOverview.vue";
 import LyProductTabs from "../../components/ly/product/LyProductTabs.vue";
-import LyTogether from "../../components/ly/product/LyTogether.vue";
 import { bySells, catOf, catTitle, catTo, ly, loadDm } from "../../components/ly/ly";
 import { rememberViewed } from "../../components/bakini/bakini";
 import { t } from "../../components/kalio/i18n/kalio-i18n";
@@ -93,10 +96,10 @@ export default {
   props: {},
   components: {
     LyPt,
+    LyIcon,
     LyCard,
     LyProductOverview,
     LyProductTabs,
-    LyTogether,
     SProductLanding,
     SProductAdminButton,
     SProductOffers,
@@ -139,7 +142,9 @@ export default {
     more() {
       if (!this.product) return [];
       const l = bySells(this.ly.products.filter((p) => p.category_id === this.product.category_id && p.id !== this.product.id));
-      const n = l.length >= 6 ? 6 : l.length >= 3 ? 3 : l.length >= 2 ? 2 : 0;
+      /* Workbench: the same brand first, then best sellers; five (a row at 1440), else four or two */
+      l.sort((a, b) => (b.brand === this.product.brand ? 1 : 0) - (a.brand === this.product.brand ? 1 : 0));
+      const n = l.length >= 5 ? 5 : l.length >= 4 ? 4 : l.length >= 2 ? 2 : 0;
       return l.slice(0, n);
     },
   },

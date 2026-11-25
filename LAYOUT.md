@@ -12,10 +12,38 @@
 | Skin | Hi-vis orange, Steel blue, Moss, Brick (brand `hivis`), Saira Condensed over IBM Plex Sans, radius 6 / 4 px, basket word "cart" |
 | Layout id | (after the first upload) |
 
+## What makes it Workbench
+
+The look follows acmetools.com's tool superstore, turned into a spec-first pro counter (dark by default, hi-vis
+accent). The design reference is `toolino-design/workbench/*.html` in the workspace. The shared reads (brands, SKU,
+kit or bare tool, batteries that fit, a department's filters from its products' own spec) started from Depot's.
+
+| Area | Where | What |
+| --- | --- | --- |
+| Header | `components/ly/shell/LyHeader.vue` | the dark service strip in mono (door delivery, pickup only with a point, pay on delivery only with COD; Track order, Delivery and returns, language & currency); the bolt glyph and wordmark with its sub-line; the Departments button (a mega menu: every department with its image and two of its own spec keys as quick links); the search with a department scope (suggestions by name, SKU, brand and spec); compare (with the count), saved tools, the account, the cart with its total; the spec strip (Price drops only with offers, the catalogue's own power sources and voltages, Tool kits and Bare tools only when the spec has them, Brands, Field notes); the phone menu |
+| Footer | `components/ly/shell/LyFooter.vue` | the darkest band under a brand rule: the wordmark, one line, every delivery way and cash on delivery from live settings; Departments, Shop, Help; the Theme row; the legal row |
+| Card | `components/ly/ui/LyCard.vue` | the spec card (brand in mono, Kit / Bare tool, compare button, the saving on the plate, the name, three key specs, price, Add), `lead` (the bento's first), `mini` (kit or bare panels) |
+| Reads | `components/ly/workbench/wb.ts` | brands, SKU, kit or bare tool (only the product's own "Battery Included" / "Power Package" rows), batteries that fit (own "Tool Platform" names the brand and voltage), battery platforms, a department's filters from its products' spec (kept per department), key specs, the spec strip's values, a department's ranking key, price bands, way lines |
+| Listing | `components/ly/shop/LyListing.vue` | breadcrumb and head (mono kicker, name, the department's line and its filter keys), department chips outside a department, the filter bar (one dropdown per filter: departments, brand, kit or bare tool, the department's spec keys, price bands and boxes; on offer; clear all), the count, the sort, the view (the spec table, default in a department from 980 px, or the spec cards); on a phone the filters scroll sideways and a panel opens from the foot; `?brand=`, `?kit=kit|bare`, `?f=Key:Value|…`, `?price=`, and `?search=` inside a department (the header's scope) |
+| Product | `components/ly/product/LyProductOverview.vue`, `LyProductTabs.vue`, `pages/product/StorefrontPageProduct.vue` | the gallery (sticky, never drawn wider than ~1.4 × its own pixels) beside the head (brand · SKU, name, kit tag, reviews, stock), the buy box (price, saving, how to get it from the shop's ways, cash on delivery, add, compare, save, returns), the kit note and the spec sheet (every group, the department's filter keys marked, Print); lettered sections: A against similar tools (a table, Open the full comparison), B batteries that fit (bare tools), C overview and the box, D reviews (honest empty state), E more in the department; a buy bar at the top of a wide window, at the foot of a phone |
+| Journal | `pages/blog/list/…`, `pages/blog/view/StorefrontPageBlogsView.vue`, `components/ly/workbench/WbNoteRows.vue` | "Field notes": dated rows (the date in mono, the title in the display face, the cover); a post shows its cover once (the body's copy of the cover leaves the body, its caption goes under the cover) |
+| Pages | `components/ly/workbench/pages/` | `/brands`, `/pickup-point` (its map, when to collect, cost and the shop's note; an honest empty state without one), `/help/delivery` (the shop's delivery ways, ways to pay, how a return starts) |
+| Styles | `style/ly/wb.css` (shell, cards), `style/ly/wb-pages.css` (home, listing, product, journal, pages, the base pages' title band) | one colour family, 6 / 4 px, Saira Condensed over IBM Plex Sans with IBM Plex Mono for specs, no line art |
+
 ## Home
 
-1. **hero** (split): The shop's name and line on the left; the counter photo bleeding to the right edge of the frame, a framed inset across the seam with the best seller, the three most-ordered collections set large on the photo's dark corner (from Pralino).
-2. **journal** (photo, tint band): The four newest posts beside a tall photo with the big word 'Journal' (from Pralino; best last).
+Section heads carry a mono number (a CSS counter: a section that hides itself leaves no gap).
+
+1. **wb-hero** (photo): the full photo, "Spec sheet first", the line, Shop all tools and Compare. No finder on the photo: the header's search and the department filters do the finding (the owner, 25 Nov 2026).
+2. **wb-rail** (icons): every department with its own image on a round plate.
+3. **wb-platforms** (cards): the products' own "Tool Platform" values (at most six), each with a battery, two tools on it, Batteries and Tools on it.
+4. **wb-drops** (bento): the biggest saving set large beside eight spec cards; only with live offers.
+5. **wb-kitbare** (split): Tool kits and Bare tools, three each; only when the spec has both.
+6. **wb-sidebyside** (table): the three best sellers of the department with the richest spec, one row per filter key, rows that agree muted, Open the full comparison.
+7. **wb-specrows** (two): two more departments ranked by their key spec (size, torque, capacity, range…), six tools each.
+8. **wb-duo** (photos): batteries that fit (only with a platform) and how delivery works.
+9. **wb-brands** (grid): the products' brands with the departments each covers.
+10. **wb-notes** (rows): the four newest field notes (Selldone's demo posts left out).
 
 ## Photos
 
@@ -26,7 +54,7 @@
 | promo-battery | `skins/workbench/photos/promo-battery.webp` | 1280 × 720 | yes |
 | promo-delivery | `skins/workbench/photos/promo-delivery.webp` | 1280 × 720 | yes |
 | about | `skins/workbench/photos/about.webp` | 1440 × 960 | yes |
-| each collection | `skins/workbench/photos/col-<slug of its title>.webp` | 1040 × 780 | 0 file(s); a collection without one shows its best sellers on a plate |
+| each collection | `skins/workbench/photos/col-<slug of its title>.webp` | 1040 × 780 | none: Workbench shows each department by its own image |
 
 ## Checks
 

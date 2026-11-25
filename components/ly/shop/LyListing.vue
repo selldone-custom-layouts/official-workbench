@@ -1,46 +1,57 @@
 <!--
-  A collection, a search, the deals and every pastry
-  (design/category-b.html, search-b.html, deals-b.html;
-  src/pages-shop.js listing()). From the live catalogue (ly.ts, one read):
+  Workbench: a department, a search, the price drops and every tool (design workbench.js listing() and dealsHead()).
+  From the live catalogue (ly.ts, one read):
 
-  - the page-title band: the collection's name and line with the saving, or
-    "Results for “q”" with the search box, or "Deals";
-  - a collection: every collection as a chip (this one marked), the filter
-    panel (price range with two thumbs and short boxes, On offer, then every
-    spec group of the collection's own products: several values first, long
-    values four at a time with "Show N more"), a side sheet below 1200px;
-  - the bar: the active filters as chips, the sort (Featured, Best sellers,
-    Customer review, Price low/high, Newest; deals start on Biggest saving);
-  - the grid of cards; a change dims the cards in place with "Updating
-    results…", then the new ones fade up in steps (no motion when the
-    visitor asks for less); fewer results than columns keep the card width
-    and start the row (never centred);
-  - deals: the biggest saving today as a cocoa band with its round "Save";
-  - search: the collections it found as tabs, posts from the journal, and a
-    calm card with suggestions when nothing matches;
-  - a collection ends with the strip: the courier, the collection's photo,
-    pickup at the counter.
+  - the breadcrumb and the head: a mono kicker, the name in the display face, the department's own line and its
+    filter keys as tags; a search keeps its box; the price drops sit on a band with the live offers' line;
+  - outside a department, every department as a chip;
+  - the filter bar: one dropdown per filter (the departments a listing spans, brand, kit or bare tool, the
+    department's own spec keys, price bands with boxes, on offer), each with the count it has on; Clear all; the sort
+    and the view (a spec table, the default in a department on a wide screen, or spec cards);
+  - the spec table: the tool (photo, brand and SKU, name, kit tag), one column per filter key, the price, compare and
+    Add; the cards: the spec cards five a row;
+  - a change dims the list in place with "Updating results…", then draws the new one (no motion when the visitor asks
+    for less); nothing matches: an honest empty state with Clear all.
+  ?brand=, ?kit=kit|bare, ?f=Key:Value|… and ?price=lo-hi open a filtered listing; ?search= inside a department
+  searches that department (the header's scope).
 
-  Nothing names a product, collection or price: another bakery gets its own.
+  Nothing names a product, department or price: another shop gets its own.
 -->
 <template>
   <div class="ly ly-listing">
-    <!-- The title band -->
-    <ly-pt v-if="kind === 'search'" :crumbs="[{ label: t('ly.ls.search', 'Search') }]" :title="search ? t('ly.ls.resultsFor', 'Results for “{q}”', { q: search }) : t('ly.ls.search', 'Search')" art="cupcake" art2="cookie" cls="compact">
-      <form class="pt-srch" role="search" @submit.prevent="submitSearch">
-        <label class="sr" for="ly-sq">{{ t("ly.ls.searchLabel", "Search the bakery") }}</label>
-        <ly-icon name="search" />
-        <input id="ly-sq" :placeholder="searchPh" :value="q" autocomplete="off" enterkeyhint="search" type="search" @input="q = $event.target.value" />
-        <button class="btn sm" type="submit">{{ t("ly.ls.searchBtn", "Search") }}</button>
-      </form>
-    </ly-pt>
-    <ly-pt v-else-if="kind === 'category'" :crumbs="[{ label: catTitle(cat) || categoryName }]" :cuts="catPhoto ? [] : catCuts" :eyebrow="t('ly.ls.theCollection', 'The collection')" :lead="catLead" :photo="catPhoto" :title="catTitle(cat) || ''" cls="compact" />
-    <ly-pt v-else-if="kind === 'deals'" :crumbs="[{ label: t('ly.ls.deals', 'Deals') }]" :lead="dealsLead" :title="t('ly.ls.deals', 'Deals')" art="macaron" art2="cake" cls="compact" />
-    <ly-pt v-else-if="brandQ" :crumbs="[{ label: brandQ }]" :eyebrow="t('ly.ls.theBrand', 'The brand')" :lead="brandLead" :title="brandQ" art="croissant" art2="macaron" cls="compact" />
-    <ly-pt v-else :crumbs="[{ label: t('ly.ls.all', 'Every pastry') }]" :lead="allLead" :title="t('ly.ls.all', 'Every pastry')" art="croissant" art2="macaron" cls="compact" />
-
-    <section :aria-label="sectionLabel" class="sec-s">
+    <div :class="['wb-lwrap', { 'wb-dealhead': kind === 'deals' }]">
       <div class="wrap">
+        <nav :aria-label="t('wb.ls.crumbs', 'Breadcrumb')" class="wb-crumbs">
+          <router-link :to="{ path: '/' }">{{ t("wb.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" />
+          <template v-if="kind === 'category'"><router-link :to="allTo">{{ t("wb.hdr.shopAll", "Shop all") }}</router-link><ly-icon cls="sep" name="right" /></template>
+          <span aria-current="page"><bdi>{{ headTitle }}</bdi></span>
+        </nav>
+        <div class="wb-lh">
+          <div class="wb-lh-t">
+            <span class="wb-k">{{ kicker }}</span>
+            <h1 class="wb-lh1"><bdi>{{ headTitle }}</bdi></h1>
+            <p v-if="kind === 'category' && catLead" class="wb-ld" data-shop-text>{{ catLead }}</p>
+            <p v-else-if="headLead" class="wb-ld">{{ headLead }}</p>
+          </div>
+          <div v-if="kind === 'category' && facets.length" class="wb-lh-specs" data-shop-text>
+            <span v-for="x in facets" :key="x.key"><bdi>{{ x.key }}</bdi></span>
+          </div>
+          <form v-if="kind === 'search'" class="pt-srch wb-lsrch" role="search" @submit.prevent="submitSearch">
+            <label class="sr" for="ly-sq">{{ t("wb.hdr.searchLabel", "Search tools, brands and specs") }}</label>
+            <ly-icon name="search" />
+            <input id="ly-sq" :placeholder="t('wb.hdr.searchSpec', 'Search by name, SKU or spec')" :value="q" autocomplete="off" enterkeyhint="search" type="search" @input="q = $event.target.value" />
+            <button class="btn sm" type="submit">{{ t("ly.ls.searchBtn", "Search") }}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <section :aria-label="sectionLabel" class="sec-s wb-lsec">
+      <div class="wrap">
+        <nav v-if="kind !== 'category' && !(kind === 'search' && ready && !base.length)" :aria-label="t('wb.hdr.departments', 'Departments')" class="wb-depchips">
+          <router-link v-for="c in ly.cats" :key="c.id" :to="catTo(c)" class="chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
+        </nav>
+
         <!-- Search: nothing matches -->
         <template v-if="kind === 'search' && ready && !base.length">
           <ly-empty :text="noMatchLine" :title="search ? t('ly.ls.noMatchT', 'Nothing matches “{q}”', { q: search }) : t('ly.ls.searchT', 'Search the bakery')" cls="boxed" icon="search">
@@ -58,157 +69,123 @@
         </template>
 
         <template v-else>
-          <!-- A collection: every collection as a chip -->
-          <nav v-if="kind === 'category'" :aria-label="t('ly.ls.collections', 'Collections')" class="cchips">
-            <ul>
-              <li v-for="c in ly.cats" :key="c.id">
-                <router-link :aria-current="cat && c.id === cat.id ? 'page' : undefined" :to="catTo(c)" class="cchip"
-                  ><span class="cc-pl"><img v-if="topImg(c)" :src="topImg(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span></router-link
-                >
-              </li>
-            </ul>
-          </nav>
-
-          <!-- Deals: the biggest saving today -->
-          <router-link v-if="kind === 'deals' && topSave" :to="productTo(topSave)" class="deal-top">
-            <span class="dt-pl"><img :src="img(topSave, true)" alt="" loading="lazy" /></span>
-            <span class="dt-tx"
-              ><span class="eyebrow">{{ t("ly.ls.biggestToday", "The biggest saving today") }}</span><b>{{ topSave.title }}</b
-              ><span class="dt-ly"
-                ><span class="now money">{{ money(pv(topSave).now) }}</span><template v-if="pv(topSave).was">{{ " " }}<s class="was money">{{ money(pv(topSave).was) }}</s></template></span
-              ></span
-            >
-            <span ref="dtsv" class="dt-sv"><span>{{ t("ly.ls.saveCap", "Save") }}</span><b>{{ breakable(money(pv(topSave).save)) }}</b></span>
-          </router-link>
-
-          <div :class="['lst', { 'has-fp': filters }]">
-            <div v-if="tabCats.length > 1" :aria-label="t('ly.ls.collections', 'Collections')" class="tabs" role="group">
-              <button :aria-pressed="tab === 'all' ? 'true' : 'false'" class="tab" type="button" @click="setTab('all')">{{ t("ly.ls.allTab", "All") }}</button>
-              <button v-for="c in tabCats" :key="c.id" :aria-pressed="tab === c.id ? 'true' : 'false'" class="tab" type="button" @click="setTab(c.id)">
-                <bdi>{{ catTitle(c) }}</bdi>
+          <!-- The filter bar: one dropdown per filter, the sort and the view. -->
+          <div ref="bar" class="wb-fbar">
+            <div :aria-label="t('ly.ls.filters', 'Filters')" class="wb-fbar-f" role="group">
+            <div v-for="d in drops" :key="d.id" :class="['wb-fd', { open: fd === d.id }]">
+              <button :aria-controls="'fd-' + d.id" :aria-expanded="fd === d.id ? 'true' : 'false'" :class="['wb-fb', { on: d.n }]" :data-shop-text="d.shop ? '' : undefined" type="button" @click="fd = fd === d.id ? '' : d.id">
+                <span><bdi>{{ d.label }}</bdi></span><b v-if="d.n">{{ d.n }}</b><ly-icon cls="chev" name="down" />
               </button>
+              <div :id="'fd-' + d.id" :class="['wb-fp', { wide: d.id === 'price' }]" :data-shop-text="d.shop ? '' : undefined">
+                <template v-if="d.id === 'dept'">
+                  <router-link v-for="c in deptList" :key="c.id" :to="catTo(c)" class="wb-fl"><bdi>{{ catTitle(c) }}</bdi><span class="wb-mk">{{ deptCount(c) }}</span></router-link>
+                </template>
+                <template v-else-if="d.id === 'price'">
+                  <label v-for="b in bands" :key="b.min + '-' + b.max" class="ck-l"
+                    ><span class="cbx-w"><input :checked="bandOn(b)" class="cbx" type="checkbox" @change="setBand(b)" /><ly-icon cls="cbx-i" name="check" /></span
+                    ><span class="ck-t">{{ bandLabel(b) }}</span></label
+                  >
+                  <div class="rng-boxes">
+                    <label class="mbox"
+                      ><span>{{ sign }}</span
+                      ><input :aria-label="t('ly.ls.minPrice', 'Minimum price')" :max="hi" :min="lo" :value="min" inputmode="numeric" type="number" @change="boxMin($event.target.value)"
+                    /></label>
+                    <span class="rng-to">{{ t("ly.ls.to", "to") }}</span>
+                    <label class="mbox"
+                      ><span>{{ sign }}</span
+                      ><input :aria-label="t('ly.ls.maxPrice', 'Maximum price')" :max="hi" :min="lo" :value="max" inputmode="numeric" type="number" @change="boxMax($event.target.value)"
+                    /></label>
+                  </div>
+                </template>
+                <template v-else>
+                  <label v-for="o in d.opts" :key="o.v" class="ck-l"
+                    ><span class="cbx-w"><input :checked="o.on" class="cbx" type="checkbox" @change="o.set()" /><ly-icon cls="cbx-i" name="check" /></span
+                    ><span class="ck-t"><bdi>{{ o.label }}</bdi></span></label
+                  >
+                </template>
+              </div>
             </div>
-
-            <div class="lst-in">
-              <!-- The filter panel: a sidebar from 1200px, a side sheet below (teleported over the page). -->
-              <teleport v-if="filters" :disabled="wide" to="body">
-                <div :dir="rtl ? 'rtl' : 'ltr'" class="ly ly-fpw">
-                  <aside :id="fpId" :aria-label="t('ly.ls.filters', 'Filters')" :class="['panel', 'fp', { open: layer.open === fpId }]">
-                    <div class="pn-hd">
-                      <h2 class="pn-t">{{ t("ly.ls.filters", "Filters") }}</h2>
-                      <button :aria-label="t('ly.ls.closeFilters', 'Close filters')" class="ibtn x" type="button" @click="closeLayer()"><ly-icon name="close" /></button>
-                    </div>
-                    <div class="fp-body">
-                      <div class="fp-top">
-                        <h2 class="fp-h">{{ t("ly.ls.filter", "Filter") }}</h2>
-                        <button class="qlink" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
-                      </div>
-                      <div v-if="hi > lo" class="fg fg-price">
-                        <p class="fg-l">{{ t("ly.ls.price", "Price") }}</p>
-                        <div :style="{ '--ly-a': pctA + '%', '--ly-b': pctB + '%' }" class="rng">
-                          <span class="rng-tr"></span><span class="rng-fill"></span>
-                          <input :aria-label="t('ly.ls.lowest', 'Lowest price')" :max="hi" :min="lo" :value="min" step="1" type="range" @change="update()" @input="onMin($event.target.value)" />
-                          <input :aria-label="t('ly.ls.highest', 'Highest price')" :max="hi" :min="lo" :value="max" step="1" type="range" @change="update()" @input="onMax($event.target.value)" />
-                        </div>
-                        <div class="rng-boxes">
-                          <label class="mbox"
-                            ><span>{{ sign }}</span
-                            ><input :aria-label="t('ly.ls.minPrice', 'Minimum price')" :max="hi" :min="lo" :value="min" inputmode="numeric" type="number" @change="boxMin($event.target.value)"
-                          /></label>
-                          <span class="rng-to">{{ t("ly.ls.to", "to") }}</span>
-                          <label class="mbox"
-                            ><span>{{ sign }}</span
-                            ><input :aria-label="t('ly.ls.maxPrice', 'Maximum price')" :max="hi" :min="lo" :value="max" inputmode="numeric" type="number" @change="boxMax($event.target.value)"
-                          /></label>
-                        </div>
-                      </div>
-                      <div v-if="anyOffer" class="fg fg-sw">
-                        <span id="ly-offer-l" class="fg-l">{{ t("ly.ls.onOffer", "On offer") }}</span>
-                        <button :aria-checked="offer ? 'true' : 'false'" aria-labelledby="ly-offer-l" class="switch" role="switch" type="button" @click="setOffer(!offer)"><span></span></button>
-                      </div>
-                      <details v-for="(f, gi) in facets" :key="f.key" :open="gi < 1" class="fg">
-                        <summary>
-                          <span><bdi>{{ f.key }}</bdi></span><ly-icon cls="chev" name="down" />
-                        </summary>
-                        <div :class="['fg-body', { long: f.long }]">
-                          <template v-for="(v, i) in f.values" :key="v">
-                            <div v-if="!f.long || i < 4 || moreOpen[f.key]" class="fg-row">
-                              <label class="ck-l"
-                                ><span class="cbx-w"><input :checked="picked(f.key, v)" class="cbx" type="checkbox" @change="toggle(f.key, v)" /><ly-icon cls="cbx-i" name="check" /></span
-                                ><span class="ck-t"><bdi>{{ v }}</bdi></span></label
-                              >
-                            </div>
-                          </template>
-                          <button v-if="f.long && f.values.length > 4" :aria-expanded="moreOpen[f.key] ? 'true' : 'false'" class="fg-more" type="button" @click="moreOpen = { ...moreOpen, [f.key]: !moreOpen[f.key] }">
-                            <span class="fm-ic"><ly-icon name="down" /></span
-                            ><span>{{ moreOpen[f.key] ? t("ly.ls.fewer", "Show fewer") : t("ly.ls.more", "Show {n} more", { n: f.values.length - 4 }) }}</span>
-                          </button>
-                        </div>
-                      </details>
-                    </div>
-                    <div class="fp-ft">
-                      <button class="btn quiet sm" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
-                      <button class="btn sm" type="button" @click="closeLayer()">{{ t("ly.ls.showResults", "Show results") }}</button>
-                    </div>
-                  </aside>
-                </div>
-              </teleport>
-
-              <div class="lst-main">
-                <div class="lst-bar">
-                  <button v-if="filters" :aria-controls="fpId" :aria-expanded="layer.open === fpId ? 'true' : 'false'" class="btn quiet sm fbtn" type="button" @click="toggleLayer(fpId, $event.currentTarget)">
-                    <ly-icon name="filter" />{{ t("ly.ls.filterBtn", "Filter") }}<span v-if="active.length" class="fcount">{{ active.length }}</span>
-                  </button>
-                  <div class="actf">
-                    <button v-for="a in active" :key="a.id" :aria-label="t('ly.ls.removeFilter', 'Remove filter {name}', { name: a.label })" class="chip on" type="button" @click="a.clear()">
-                      <span><bdi>{{ a.label }}</bdi></span><ly-icon name="close" />
-                    </button>
-                  </div>
-                  <div ref="sortw" class="sortw">
-                    <button :aria-controls="'sm-' + id" :aria-expanded="sortOpen ? 'true' : 'false'" class="sort-btn" type="button" @click="sortOpen = !sortOpen">
-                      <ly-icon name="sort" /><span class="sb-l">{{ t("ly.ls.sortBy", "Sort:") }}</span><span class="sb-v">{{ sortLabel }}</span><ly-icon cls="chev" name="down" />
-                    </button>
-                    <ul :id="'sm-' + id" :aria-label="t('ly.ls.sort', 'Sort')" :class="['sortm', { open: sortOpen }]" role="listbox">
-                      <li v-for="s in sorts" :key="s[0]">
-                        <button :aria-selected="sort === s[0] ? 'true' : 'false'" class="so" role="option" type="button" @click="setSort(s[0])">{{ s[1] }}</button>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <p :class="['upd', { on: busy }]" aria-live="polite"><span aria-hidden="true" class="spin"></span>{{ t("ly.ls.updating", "Updating results…") }}</p>
-                <div v-if="!ready" class="grid">
-                  <div v-for="i in 10" :key="i" aria-hidden="true" class="pc ly-skel"><div class="pc-plate"></div><div class="pc-tx"><span class="sk-l"></span><span class="sk-l s"></span></div></div>
-                </div>
-                <div v-else ref="grid" :class="['grid', { dim: busy }]" :data-n="shown.length" :style="fitStyle">
-                  <ly-card v-for="(p, i) in shown" :key="p.id + ':' + drawn" :cls="animate ? 'fu' : ''" :delay="animate ? Math.min(i, 12) * 25 : null" :no-cat="kind === 'category'" :product="p" />
-                </div>
-                <ly-empty v-if="ready && !shown.length" :text="t('ly.ls.noneP', 'Widen the price range or clear a filter to see more of the collection.')" :title="t('ly.ls.noneT', 'No pastries match these filters')" icon="search">
-                  <template #acts>
-                    <button class="btn sm" type="button" @click="reset">{{ t("ly.ls.clearFilters", "Clear filters") }}</button>
-                  </template>
-                </ly-empty>
+            <button v-if="anyOffer && kind !== 'deals'" :aria-pressed="offer ? 'true' : 'false'" :class="['wb-fb', { on: offer }]" type="button" @click="setOffer(!offer)">
+              <ly-icon name="tag" /><span>{{ t("ly.ls.onOffer", "On offer") }}</span>
+            </button>
+            <button v-if="active.length" class="wb-clear" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
+            </div>
+            <div class="wb-fbar-r">
+              <span class="wb-count" aria-live="polite">{{ t("wb.ls.count", { one: "{n} tool", other: "{n} tools" }, { n: shown.length }) }}</span>
+              <label class="wb-sort"
+                ><span class="sr">{{ t("ly.ls.sort", "Sort") }}</span
+                ><select :value="sort" @change="setSort($event.target.value)">
+                  <option v-for="x in sorts" :key="x[0]" :value="x[0]">{{ x[1] }}</option>
+                </select></label
+              >
+              <div :aria-label="t('wb.ls.view', 'View')" class="wb-views" role="group">
+                <button :aria-label="t('wb.ls.table', 'Spec table')" :aria-pressed="view === 'list' ? 'true' : 'false'" type="button" @click="setView('list')"><ly-icon name="list" /></button>
+                <button :aria-label="t('wb.ls.grid', 'Cards')" :aria-pressed="view === 'grid' ? 'true' : 'false'" type="button" @click="setView('grid')"><ly-icon name="grid" /></button>
               </div>
             </div>
           </div>
 
+          <div v-if="active.length" class="actf wb-actf">
+            <button v-for="x in active" :key="x.id" :aria-label="t('ly.ls.removeFilter', 'Remove filter {name}', { name: x.label })" class="chip on" type="button" @click="x.clear()">
+              <span><bdi>{{ x.label }}</bdi></span><ly-icon name="close" />
+            </button>
+          </div>
+
+          <p :class="['upd', { on: busy }]" aria-live="polite"><span aria-hidden="true" class="spin"></span>{{ t("ly.ls.updating", "Updating results…") }}</p>
+          <div v-if="!ready" class="grid wb-grid">
+            <div v-for="i in 10" :key="i" aria-hidden="true" class="pc ly-skel"><div class="pc-plate"></div><div class="pc-tx"><span class="sk-l"></span><span class="sk-l s"></span></div></div>
+          </div>
+          <template v-else-if="shown.length">
+            <div v-if="view === 'list'" :class="['wb-tbl', { dim: busy }]" role="table" :aria-label="sectionLabel" data-shop-text>
+              <div :style="{ '--c': cols.length }" class="wb-tr wb-th" role="row">
+                <span role="columnheader">{{ t("wb.ls.tool", "Tool") }}</span>
+                <span v-for="k in cols" :key="k" role="columnheader"><bdi>{{ k }}</bdi></span>
+                <span role="columnheader">{{ t("ly.ls.price", "Price") }}</span>
+                <span role="columnheader"><span class="sr">{{ t("wb.ls.actions", "Compare and add") }}</span></span>
+              </div>
+              <div v-for="p in shown" :key="p.id + ':' + drawn" :style="{ '--c': cols.length }" class="wb-tr" role="row">
+                <router-link :to="productTo(p)" class="wb-td-t" role="cell"
+                  ><span class="wb-pic"><img :src="img(p, true)" alt="" loading="lazy" /></span
+                  ><span
+                    ><span class="wb-brand"><bdi>{{ p.brand }}</bdi><template v-if="p.sku"> · <span dir="ltr">{{ p.sku }}</span></template></span><b><bdi>{{ shortTitle(p) }}</bdi></b
+                    ><span v-if="kitOf(p)" :class="['wb-tag', kitOf(p).kind]">{{ kitOf(p).kind === "kit" ? t("wb.kit.kit", "Kit") : t("wb.kit.bare", "Bare tool") }}</span></span
+                  ></router-link
+                >
+                <span v-for="k in cols" :key="k" :data-k="k" class="wb-td" role="cell"><bdi>{{ specOfKey(p, k) || "—" }}</bdi></span>
+                <span class="wb-td-p" role="cell"
+                  ><span class="wb-price"><span class="now money">{{ money(pv(p).now) }}</span><s v-if="pv(p).was" class="was money">{{ money(pv(p).was) }}</s></span></span
+                >
+                <span class="wb-td-a" role="cell">
+                  <button
+                    :aria-label="cmpOn(p) ? t('wb.card.uncompare', 'Remove {name} from the comparison', { name: p.title }) : t('wb.card.compareOf', 'Compare {name}', { name: p.title })"
+                    :aria-pressed="cmpOn(p) ? 'true' : 'false'"
+                    :class="['wb-cmpb', { on: cmpOn(p) }]"
+                    type="button"
+                    @click="cmpToggle(p)"
+                  >
+                    <ly-icon name="compare" /></button
+                  ><ly-add :label="t('wb.card.add', 'Add')" :product="p" />
+                </span>
+              </div>
+            </div>
+            <div v-else ref="grid" :class="['grid', 'wb-grid', { dim: busy }]" :data-n="shown.length" :style="fitStyle">
+              <ly-card v-for="(p, i) in shown" :key="p.id + ':' + drawn" :cls="animate ? 'fu' : ''" :delay="animate ? Math.min(i, 12) * 25 : null" :no-cat="kind === 'category'" :product="p" />
+            </div>
+          </template>
+          <ly-empty v-if="ready && !shown.length" :text="t('wb.ls.noneP', 'Remove a filter or two to see more.')" :title="t('ly.ls.noneT', 'No pastries match these filters')" cls="boxed" icon="filter">
+            <template #acts>
+              <button class="btn sm" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
+            </template>
+          </ly-empty>
+
           <!-- Search: posts from the journal -->
           <div v-if="kind === 'search' && postHits.length" class="sr-posts">
-            <h2 class="h3x">{{ t("ly.ls.fromJournal", "From the journal") }}</h2>
-            <ul class="jl">
-              <li v-for="b in postHits" :key="b.id">
-                <router-link :to="postRoute(b)" class="jl-a"
-                  ><span class="jl-th"><img v-if="b.image" :src="postImg(b)" alt="" loading="lazy" /></span
-                  ><span class="jl-tx"><time v-if="b.created_at" :datetime="b.created_at">{{ fmtDate(b.created_at) }}</time><b>{{ b.title }}</b></span><ly-icon cls="chev" name="right"
-                /></router-link>
-              </li>
-            </ul>
+            <h2 class="h3x">{{ t("wb.ls.fromNotes", "From the field notes") }}</h2>
+            <wb-note-rows :posts="postHits" />
           </div>
         </template>
       </div>
     </section>
-
-    <!-- A collection ends with the strip: the courier, the collection's photo, pickup. -->
-    <ly-strip v-if="kind === 'category' && cat" :cat="cat" />
   </div>
 </template>
 
@@ -217,15 +194,17 @@ import LyIcon from "../LyIcon.vue";
 import LyPt from "../ui/LyPt.vue";
 import LyEmpty from "../ui/LyEmpty.vue";
 import LyCard from "../ui/LyCard.vue";
-import LyStrip from "./LyStrip.vue";
+import LyAdd from "../LyAdd.vue";
+import WbNoteRows from "../workbench/WbNoteRows.vue";
 import { bySells, catOf, catTitle, catTo, closeLayer, ly, fmtDate, inCat, layer, loadDm, money, priceView, productImage, productTo, specGroups, specValue, toggleLayer } from "../ly";
 import { percentOff } from "../../kalio/kalio-catalog";
 import { journalPage, postRoute } from "../../kalio/pages/kalio-journal";
 import { currentCurrency, isRtl, regionState, signOf } from "../../region-switcher/region";
-import { breakable, fitInCircle } from "../../bakini/fit-in-circle";
-import { fitOnResize } from "../ly-fit";
+import { breakable } from "../../bakini/fit-in-circle";
 import { t } from "../../kalio/i18n/kalio-i18n";
 import { collectionPhoto } from "../ly-photos";
+import { brands as allBrands, facetsOf, kitOf, priceBands, shortTitle, specMap } from "../workbench/wb";
+import { catalogueRoute } from "../../kalio/kalio-catalog";
 
 /* A spec key whose every value reads like a paragraph is a note, not a filter. */
 const NOTE = 80;
@@ -234,7 +213,7 @@ const LONG = 30;
 
 export default {
   name: "LyListing",
-  components: { LyIcon, LyPt, LyEmpty, LyCard, LyStrip },
+  components: { LyIcon, LyPt, LyEmpty, LyCard, LyAdd, WbNoteRows },
   props: {
     categoryName: { type: String, default: null },
     search: { type: String, default: "" },
@@ -252,18 +231,21 @@ export default {
     tab: "all",
     sort: "featured",
     f: {},
+    brand: [],
+    kit: "",
     offer: false,
     min: 0,
     max: 0,
-    sortOpen: false,
+    fd: "",
+    view: "",
     busy: false,
     animate: false,
     drawn: 0,
     snapshot: null,
     moreOpen: {},
-    wide: true,
     posts: [],
     fitStyle: null,
+    vw: typeof window === "undefined" ? 1440 : window.innerWidth,
   }),
 
   computed: {
@@ -286,17 +268,59 @@ export default {
     id() {
       return this.kind === "category" ? "cat" : this.kind === "search" ? "sr" : this.kind === "deals" ? "dl" : "all";
     },
-    fpId() {
-      return "fp-" + this.id;
-    },
     kind() {
       if (this.categoryName) return "category";
       if (this.search) return "search";
       if (this.deals) return "deals";
       return "all";
     },
-    filters() {
-      return this.kind === "category";
+    kicker() {
+      if (this.kind === "category") return t("wb.ls.dept", "Department");
+      if (this.kind === "search") return t("ly.ls.search", "Search");
+      if (this.kind === "deals") return t("wb.home.liveOffers", "Live offers");
+      return t("wb.ls.catalog", "Catalog");
+    },
+    allTo() {
+      return catalogueRoute({ sort: "featured" });
+    },
+    headTitle() {
+      if (this.kind === "category") return this.search ? t("wb.ls.inDept", "“{q}” in {c}", { q: this.search, c: catTitle(this.cat) || "" }) : catTitle(this.cat) || this.categoryName || "";
+      if (this.kind === "search") return this.search ? t("ly.ls.resultsFor", "Results for “{q}”", { q: this.search }) : t("ly.ls.search", "Search");
+      if (this.kind === "deals") return t("wb.hdr.drops", "Price drops");
+      if (this.brandQ) return this.brandQ;
+      if (this.kitQ === "kit") return t("wb.ftr.kits", "Tool kits");
+      if (this.kitQ === "bare") return t("wb.home.bare", "Bare tools");
+      if (String(this.$route?.query?.sort || "") === "newest") return t("wb.hdr.whatsNew", "What's new");
+      return t("wb.ls.all", "All tools");
+    },
+    headLead() {
+      if (this.kind === "deals") return this.dealsLead;
+      if (this.kind === "search") return "";
+      if (this.brandQ) return t("wb.ls.brandLead", "Every {brand} tool in the shop.", { brand: this.brandQ });
+      if (this.kitQ === "kit") return t("wb.ls.kitLead", "Cordless tools with the battery and charger in the box.");
+      if (this.kitQ === "bare") return t("wb.ls.bareLead", "The tool alone: the battery and charger are sold separately.");
+      return t("wb.ls.allLead", "Every tool in the shop, by department, brand and spec.");
+    },
+    kitQ() {
+      return String(this.$route?.query?.kit || "");
+    },
+    deptList() {
+      const ids = new Set(this.base.map((p) => p.category_id));
+      return this.ly.cats.filter((c) => ids.has(c.id));
+    },
+    brandValues() {
+      void this.ly.products;
+      const set = new Set(this.base.map((p) => String(p.brand || "").trim()).filter(Boolean));
+      return allBrands().filter((b) => set.has(b));
+    },
+    kitValues() {
+      return ["kit", "bare"].filter((k) => this.base.some((p) => kitOf(p)?.kind === k));
+    },
+    bands() {
+      return priceBands(this.prices).filter((b) => b.min < this.hi && (b.max == null || b.max > this.lo));
+    },
+    dealTop() {
+      return this.kind === "deals" ? [...this.base].sort((a, b) => this.pv(b).off - this.pv(a).off || a.id - b.id).slice(0, 3) : [];
     },
     cat() {
       return this.ly.cats.find((c) => c.name === this.categoryName) || null;
@@ -304,7 +328,12 @@ export default {
     /* The products this page starts from. */
     base() {
       const all = this.ly.products;
-      if (this.kind === "category") return this.cat ? inCat(this.cat.id) : all.filter((p) => String(p.category_id) === String(this.categoryName));
+      if (this.kind === "category") {
+        const list = this.cat ? inCat(this.cat.id) : all.filter((p) => String(p.category_id) === String(this.categoryName));
+        if (!this.search) return list;
+        const ids = new Set(list.map((p) => p.id));
+        return this.matches(this.search).filter((p) => ids.has(p.id));
+      }
       if (this.kind === "search") return this.matches(this.search);
       if (this.kind === "deals") return all.filter((p) => this.pv(p).save > 0);
       /* ?brand= (a Brands menu, the home's brand tiles): only that brand */
@@ -337,27 +366,33 @@ export default {
     anyOffer() {
       return this.base.some((p) => this.pv(p).save > 0);
     },
-    /* Every spec group of these products (the mockup's facets): groups with
-       several values first; a paragraph-like note is left out. */
+    /* Workbench: a department's filters from its products' own spec (wb.ts facetsOf): keys most of them share, with a
+       few values each; other listings filter by department, brand, kit and price. */
     facets() {
-      const map = new Map();
-      for (const p of this.base) {
-        for (const g of specGroups(p)) {
-          for (const [k, v] of g.rows) {
-            if (!map.has(k)) map.set(k, new Set());
-            map.get(k).add(String(v));
-          }
-        }
-      }
-      return [...map.entries()]
-        .map(([key, set]) => {
-          const values = [...set].sort((a, b) => a.localeCompare(b));
-          return { key, values, long: values.some((v) => v.length > LONG), note: values.every((v) => v.length > NOTE) };
-        })
-        /* a note in sentences (every value a paragraph, or one long sentence
-           shared by all) is not a filter: it would select everything. */
-        .filter((x) => !x.note && x.values.length && !(x.values.length === 1 && x.long))
-        .sort((a, b) => (a.values.length > 1 ? 0 : 1) - (b.values.length > 1 ? 0 : 1));
+      const list = facetsOf(this.base).map((x) => ({ ...x, long: x.values.some((v) => v.length > LONG) }));
+      if (this.kind === "category") return list;
+      return list.filter((x) => /^(power source|voltage)$/i.test(x.key) || this.f[x.key]);
+    },
+    /* the spec table's columns: a department's first four filter keys; elsewhere its power source and voltage */
+    cols() {
+      const keys = this.facets.map((x) => x.key);
+      if (this.kind === "category") return keys.slice(0, this.vw < 1200 ? 3 : 4);
+      return keys.filter((k) => /^(power source|voltage)$/i.test(k)).slice(0, 2);
+    },
+    /* one dropdown per filter */
+    drops() {
+      void this.region.language;
+      const out = [];
+      if (this.kind !== "category" && this.deptList.length > 1) out.push({ id: "dept", label: t("wb.hdr.departments", "Departments"), n: 0 });
+      if (this.brandValues.length > 1)
+        out.push({ id: "brand", label: t("wb.ls.brand", "Brand"), n: this.brand.length, opts: this.brandValues.map((v) => ({ v, label: v, on: this.brand.includes(v), set: () => this.toggleBrand(v) })) });
+      if (this.kitValues.length)
+        out.push({ id: "kit", label: t("wb.ls.kitOrBare", "Kit or bare tool"), n: this.kit ? 1 : 0, opts: this.kitValues.map((v) => ({ v, label: this.kitWord(v), on: this.kit === v, set: () => this.setKit(this.kit === v ? "" : v) })) });
+      this.facets.forEach((x, i) =>
+        out.push({ id: "f" + i, shop: true, label: x.key, n: (this.f[x.key] || []).length, opts: x.values.map((v) => ({ v, label: v, on: this.picked(x.key, v), set: () => this.toggle(x.key, v) })) }),
+      );
+      if (this.hi > this.lo) out.push({ id: "price", label: t("ly.ls.price", "Price"), n: this.min > this.lo || this.max < this.hi ? 1 : 0 });
+      return out;
     },
     sorts() {
       const s = [
@@ -381,6 +416,8 @@ export default {
         const now = this.pv(p).now;
         if (this.hi > this.lo && (now < this.min - 0.001 || now > this.max + 0.001)) return false;
         if (this.offer && !(this.pv(p).save > 0)) return false;
+        if (this.brand.length && !this.brand.includes(String(p.brand || "").trim())) return false;
+        if (this.kit && kitOf(p)?.kind !== this.kit) return false;
         for (const k of Object.keys(this.f)) if (this.f[k].length && !this.f[k].includes(String(specValue(p, k)))) return false;
         return true;
       });
@@ -393,6 +430,8 @@ export default {
       const out = [];
       for (const k of Object.keys(this.f)) for (const v of this.f[k]) out.push({ id: k + ":" + v, label: v, clear: () => this.toggle(k, v) });
       if (this.offer) out.push({ id: "offer", label: t("ly.ls.onOffer", "On offer"), clear: () => this.setOffer(false) });
+      for (const b of this.brand) out.push({ id: "brand:" + b, label: b, clear: () => this.toggleBrand(b) });
+      if (this.kit) out.push({ id: "kit", label: this.kitWord(this.kit), clear: () => this.setKit("") });
       if (this.hi > this.lo && (this.min > this.lo || this.max < this.hi))
         out.push({
           id: "price",
@@ -510,35 +549,49 @@ export default {
     shown() {
       this.$nextTick(() => this.fit());
     },
-    topSave() {
-      this.$nextTick(() => fitInCircle(this.$refs.dtsv));
-    },
-    currency() {
-      this.$nextTick(() => fitInCircle(this.$refs.dtsv));
-    },
   },
 
   created() {
     loadDm();
+    /* ?kit=kit|bare, ?brand= (on any listing but a brand's own page), ?f=Key:Value|Key:Value (the mega menu's quick links) */
+    if (this.kitQ === "kit" || this.kitQ === "bare") this.kit = this.kitQ;
+    const bq = String(this.$route?.query?.brand || "").trim();
+    if (bq && this.kind !== "all") this.brand = [bq];
+    const fq = String(this.$route?.query?.f || "");
+    if (fq)
+      for (const part of fq.split("|")) {
+        const i = part.indexOf(":");
+        if (i > 0) {
+          const k = part.slice(0, i);
+          this.f = { ...this.f, [k]: [...(this.f[k] || []), part.slice(i + 1)] };
+        }
+      }
+    let saved = "";
+    try {
+      saved = localStorage.getItem("wb-view") || "";
+    } catch {
+      saved = "";
+    }
+    this.view = saved === "list" || saved === "grid" ? saved : this.kind === "category" && this.vw >= 980 ? "list" : "grid";
     this.sort = this.kind === "deals" ? "saving" : this.kind === "search" ? "best" : { most_sales: "best", newest: "new", cheapest: "low", most_expensive: "high" }[this.initialSort] || "featured";
   },
 
   mounted() {
-    this.unfit = fitOnResize(() => fitInCircle(this.$refs.dtsv));
-    this.mq = window.matchMedia("(min-width: 1200px)");
-    this.wide = this.mq.matches;
-    this.onMq = () => {
-      this.wide = this.mq.matches;
-      if (this.wide && this.layer.open === this.fpId) closeLayer(true);
-    };
-    this.mq.addEventListener?.("change", this.onMq);
+    /* a dropdown closes on a click outside it and on Esc (focus back on its button) */
     this.onDoc = (e) => {
-      if (this.sortOpen && this.$refs.sortw && !this.$refs.sortw.contains(e.target)) this.sortOpen = false;
+      if (this.fd && !e.target.closest?.(".wb-fd.open")) this.fd = "";
     };
     this.onKey = (e) => {
-      if (e.key === "Escape" && this.sortOpen) this.sortOpen = false;
+      if (e.key === "Escape" && this.fd) {
+        const btn = this.$el.querySelector?.(".wb-fd.open .wb-fb");
+        this.fd = "";
+        btn?.focus();
+      }
     };
-    this.onResize = () => this.fit();
+    this.onResize = () => {
+      this.vw = window.innerWidth;
+      this.fit();
+    };
     document.addEventListener("click", this.onDoc, true);
     document.addEventListener("keydown", this.onKey);
     window.addEventListener("resize", this.onResize, { passive: true });
@@ -546,18 +599,13 @@ export default {
       journalPage({ page: 1, limit: 30 })
         .then(({ articles }) => (this.posts = articles || []))
         .catch(() => (this.posts = []));
-    this.$nextTick(() => fitInCircle(this.$refs.dtsv));
-    document.fonts?.ready?.then(() => fitInCircle(this.$refs.dtsv));
   },
 
   beforeUnmount() {
-    this.unfit?.();
-    this.mq?.removeEventListener?.("change", this.onMq);
     document.removeEventListener("click", this.onDoc, true);
     document.removeEventListener("keydown", this.onKey);
     window.removeEventListener("resize", this.onResize);
     clearTimeout(this.timer);
-    if (this.layer.open === this.fpId) closeLayer(true);
   },
 
   methods: {
@@ -663,14 +711,65 @@ export default {
       this.f = { ...this.f, [k]: cur };
       this.update();
     },
+    toggleBrand(b) {
+      this.brand = this.brand.includes(b) ? this.brand.filter((x) => x !== b) : [...this.brand, b];
+      this.update();
+    },
+    setKit(k) {
+      this.kit = k;
+      this.update();
+    },
+    kitWord(k) {
+      return k === "kit" ? t("wb.ls.kits", "Kits (battery and charger)") : t("wb.ls.bares", "Bare tools (no battery)");
+    },
+    bandOn(b) {
+      return this.min === Math.max(this.lo, b.min) && this.max === (b.max == null ? this.hi : Math.min(this.hi, b.max)) && !(this.min === this.lo && this.max === this.hi);
+    },
+    setBand(b) {
+      if (this.bandOn(b)) {
+        this.min = this.lo;
+        this.max = this.hi;
+      } else {
+        this.min = Math.max(this.lo, b.min);
+        this.max = b.max == null ? this.hi : Math.min(this.hi, b.max);
+      }
+      this.update();
+    },
+    bandLabel(b) {
+      if (!b.min) return t("wb.ls.under", "Under {v}", { v: money(b.max, true) });
+      if (b.max == null) return t("wb.ls.over", "{v} and up", { v: money(b.min, true) });
+      return `${money(b.min, true)} – ${money(b.max, true)}`;
+    },
     setOffer(v) {
       this.offer = v;
       this.update();
     },
     setSort(s) {
       this.sort = s;
-      this.sortOpen = false;
       this.update();
+    },
+    setView(v) {
+      this.view = v;
+      try {
+        localStorage.setItem("wb-view", v);
+      } catch {
+        /* private mode: the choice lasts for this page */
+      }
+    },
+    shortTitle,
+    kitOf,
+    specOfKey(p, k) {
+      return specMap(p)[k] || "";
+    },
+    deptCount(c) {
+      return this.base.filter((p) => p.category_id === c.id).length;
+    },
+    cmpOn(p) {
+      return (this.$store.getters.getProductsComparison || []).some((x) => x.id === p.id);
+    },
+    cmpToggle(p) {
+      if (this.cmpOn(p)) this.removeFromProductComparison(p, null);
+      else this.addToProductComparison(p, null, true);
     },
     setTab(id) {
       this.tab = id;
@@ -694,6 +793,8 @@ export default {
     },
     reset() {
       this.f = {};
+      this.brand = [];
+      this.kit = "";
       this.offer = false;
       this.resetRange();
       this.update();

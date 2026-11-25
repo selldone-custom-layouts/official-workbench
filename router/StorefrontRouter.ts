@@ -74,6 +74,11 @@ const StorefrontPageBlogsView = () =>
     import( "../pages/blog/view/StorefrontPageBlogsView.vue");
 const StorefrontPageBlogsList = () =>
     import( "../pages/blog/list/StorefrontPageBlogsList.vue");
+/* Workbench: the brands page, the pickup point and delivery & returns (components/ly/workbench/pages/) */
+const WbBrandsPage = () => import("../components/ly/workbench/pages/WbBrandsPage.vue");
+const WbPickupPage = () => import("../components/ly/workbench/pages/WbPickupPage.vue");
+const WbDeliveryPage = () => import("../components/ly/workbench/pages/WbDeliveryPage.vue");
+
 const StorefrontPageFaq = () =>
     import("@app-storefront/pages/faq/StorefrontPageFaq.vue");
 const StorefrontPageOfficialContactUs = () =>
@@ -698,6 +703,11 @@ const routes: IVueRoute[] = [
           },
         ],
       },
+
+      // ⬬⬬⬬⬬⬬⬬⬬⬬ Workbench: brands, pickup point, delivery and returns ⬬⬬⬬⬬⬬⬬⬬⬬
+      { path: "brands", name: "WbBrands", component: WbBrandsPage },
+      { path: "pickup-point", name: "WbPickup", component: WbPickupPage },
+      { path: "help/delivery", name: "WbDelivery", component: WbDeliveryPage },
 
       // ⬬⬬⬬⬬⬬⬬⬬⬬ FAQ ⬬⬬⬬⬬⬬⬬⬬⬬
       {
