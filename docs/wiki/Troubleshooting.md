@@ -10,7 +10,7 @@ A chunk imports `../shop.js`, so the app loads twice through Selldone's redirect
 
 ## `release.sh` stops with "PROD-CHECK FAILED: not uploading"
 
-Nothing was uploaded, and the version number is not used up. The built bundle did not draw one of home, a collection, a product, the journal, a post, the bag or the checkout, or a page error happened. The lines above the message name the page and the error.
+Nothing was uploaded, and the version number is not used up. The built bundle did not draw one of home, a department, a product, the field notes, a post, the cart or the checkout, or a page error happened. The lines above the message name the page and the error.
 
 | Message | Fix |
 | --- | --- |
@@ -30,7 +30,7 @@ Selldone stores the MIME type it sniffs from each file. Every JS file must start
 
 | Message | Fix |
 | --- | --- |
-| `CHECK FAILED` from `release.sh`, with `files:` over 300 | Too many files. Workbench's release refuses more than 300 (1.0.0 has 281; each photo in `skins/workbench/photos/` adds one, and a new dependency can add many). Remove what you added, or group it with the code it travels with in `vite.config.ts`. |
+| `CHECK FAILED` from `release.sh`, with `files:` over 300 | Too many files. Workbench's release refuses more than 300 (1.0.0 has 275; each photo in `skins/workbench/photos/` adds one, and a new dependency can add many). Remove what you added, or group it with the code it travels with in `vite.config.ts`. |
 | "The manifest must be an array." | Upload with `scripts/kalio-deploy.mjs`, not the plain CLI. |
 | "Archive paths must be safe relative app/ paths." | Remove `dist/index.html`, and use no spaces or brackets in file names. |
 | "Active SVG attributes" / "only passive vector shapes" | Run `node scripts/kalio-svg-flatten.mjs dist/app`. |
@@ -55,66 +55,66 @@ Selldone keeps the description of the first upload; later uploads do not change 
 
 ## A product sits on a white or coloured square
 
-Its photo has its own ground. Workbench sets every product on a tinted plate (the family's dark plate in dark mode), so the main photo must be a **transparent cut-out** (PNG or WebP). Replace the photo in Selldone; no release is needed. See [Shop Requirements](Shop-Requirements#products).
+Its photo has its own ground. Workbench sets every product on a white plate (a light neutral one in dark mode, the default), so a coloured ground shows as a square in both modes, and a white ground as a lighter square in dark mode. Use a **transparent cut-out** (PNG or WebP) as the main photo. Replace the photo in Selldone; no release is needed. See [Shop Requirements](Shop-Requirements#products).
 
 ## A product photo is blurry, or a small one does not load
 
-Selldone's CDN keeps product photos only at their original size and as a 128 px thumbnail; any other size is a 404. In code, use `productImage(p)` (the original, in `components/ly/pr.ts`) for anything wider than a thumbnail, and `productImage(p, 128)` only for small thumbnails.
+Selldone's CDN keeps product photos only at their original size and as a 128 px thumbnail; any other size is a 404. In code, use `productImage(p)` (the original, in `components/ly/ly.ts`) for anything wider than a thumbnail, and `productImage(p, 128)` only for small thumbnails. The product page draws the main photo at most about 1.4 times its own width, so a small original stays small rather than blurry; upload a larger one in Selldone for a bigger picture.
 
-## A photo slot shows a drawing or cut-outs instead of a photo
+## A photo slot shows no photo
 
-That is the slot's designed fallback: the Layout has no file for it. Add `skins/workbench/photos/<exact name>.webp` (`hero-back.webp`, `about.webp`…; for a collection, `col-<slug of its title>.webp`, as in `col-board-and-card-games.webp`), then build and release a new version: the files are listed at build time. See [Customize](Customize#photos).
+The Layout has no file for it. The hero then shows the family's darkest band behind its words, a photo promo is left out (without both, the section hides), and About shows your best sellers as cut-outs. Add `skins/workbench/photos/<exact name>.webp` (`hero.webp`, `hero-sq.webp`, `promo-battery.webp`, `promo-delivery.webp`, `about.webp`; for a collection on the About page, `col-<slug of its title>.webp`, as in `col-board-and-card-games.webp`), then build and release a new version: the files are listed at build time. The battery promo also needs a product whose spec names a "Tool Platform", and the delivery promo a delivery way. See [Customize](Customize#photos).
 
-## A collection shows a photo that is not mine
+## A department shows a picture that is not mine
 
-The repository ships the skin's collection photos (none yet in `skins/workbench/photos/`). A collection of yours whose title (or address name) makes the same slug picks one up. Replace the file with your own photo, or delete it (the collection then shows its best sellers on a plate), and release a new version. The same goes for the eight slot photos: they were made for Toolino, and you can replace or delete any of them.
+The home's rail, Departments and the phone menu show the department's own image from Selldone, else its best seller's photo: give the department its image in the Selldone dashboard; no release is needed. Only the About page's collection panels read `skins/workbench/photos/col-<slug of its title>.webp`, and the repository ships none; a file of yours whose name makes the same slug is picked up there. The five slot photos were made for Toolino: you can replace or delete any of them, then release a new version.
 
 ## A home section is missing
 
-Each section folds away without its data, or shrinks to what the shop has:
+Each section hides itself without its data; the section numbers are a counter, so a hidden one leaves no gap:
 
 | Section | Needs |
 | --- | --- |
-| The hero's collection names | collections with products (the hero itself always shows your shop's name) |
-| **<shop> in numbers** | collections, a saving, open days or delivery ways (it shows four, two or one; never a count of products) |
-| The collections people order most | collections with products (four, two or one rows) |
-| The courier's card in How ordering works | a courier delivery way |
-| The courier's numbers | a courier with time windows or a distance, or a shipping way with a free-shipping threshold |
-| **<n> ways to receive it** | delivery ways |
-| The gallery | collections with products |
-| Today's selection | products in stock |
-| The marquee | collections |
-| The journal | published articles |
+| The hero | always shows; without `hero.webp` its words sit on the family's darkest band |
+| The department rail | departments with products |
+| **Shop by battery platform** | products whose own spec has a "Tool Platform" value (40 characters or fewer) |
+| **Price drops** | products with a live saving |
+| **Kit or bare tool?** | at least one kit and one bare tool, from the products' own "Battery Included" or "Power Package" rows (cordless tools only) |
+| **Side by side** | a department with three tools or more and at least two filter keys |
+| The two spec rows | other departments with a filter key that ranks them (a size, torque, capacity, range, voltage, length or diameter key, else the first) and three tools or more that have it |
+| The photo promos | each its own photo; the battery promo also a battery platform, the delivery promo a delivery way |
+| **Brands** | products with a brand |
+| **Field notes** | published articles (Selldone's demo posts are left out) |
 
-About, How ordering works, the offer card and the photo band always show; their lines come from the shop info, the delivery ways, the payment way and the savings, and wait until the shop's details have loaded. About's Delivery, Pickup and Payment links show only for what the shop has. See [Shop Requirements](Shop-Requirements).
+A department's filter keys are the spec keys most of its tools share: see [Shop Requirements](Shop-Requirements#specs-and-filters).
 
-## The top bar is empty for a moment, then fills in
+## A line is missing from the service strip
 
-That is by design: the top bar's hours, way to pay and pickup street (and the phone and email) wait until the shop's own details have loaded, so no line is drawn half-made and then rewritten. If they never appear, the shop info has no open days, hours, payment method or pickup point: see [Shop Requirements](Shop-Requirements#shop-info).
+Each line shows only when the shop has it: door delivery from a delivery way that is not pickup ("Delivered to your door"; a courier limited to a real radius says "Delivered within n km", post or worldwide shipping "Ships to your address"), "Pickup in <city>" only when the Pickup way has a pickup point, and "Pay on delivery" only with a cash-on-delivery payment method or delivery way. On a phone (979 px and narrower) the strip keeps the delivery line and the language and currency pill; Track order, the Pickup point and Delivery and returns are in the phone menu. Set what is missing in the Selldone dashboard; no release is needed. See [Shop Requirements](Shop-Requirements#shop-info).
 
 ## On a very wide screen (or zoomed out) the page looks like a strip
 
-From 1.0.1 Workbench draws one page frame, 1920 px wide and centred: every photo that runs to an edge (the hero's, How ordering works, the journal, the photo band, a collection's title band) stops at the frame's edge, so the hero and the sections below share the same left and right edges, and the content column grows a little (up to 1600 px) on big screens. Wider than the frame, the sides show the page's own ground. Nothing is sized from the window, so text never squeezes into a thin column. If you see a strip with a full-width hero, the shop still runs 1.0.0: attach 1.0.1 or newer ([Go Live](Go-Live)).
+Workbench's content sits in one centred column that grows a little on big screens, while the hero's photo, the tint bands, the header and the footer run the window's full width. On a very wide window there is more ground on either side of the column; that is by design, so text never stretches into lines too long to read.
 
 ## A loading picture stays for a moment after the page is ready
 
-On the first page load of a browser session Workbench keeps its own loading picture (the same as the domain's loading screen) until the shop's data, the collections and the first page are in and the first photo has decoded, and at least 1.2 s after the visit began, so the ring turns once; it is always gone by 4 s and never shows again in that session. With reduced motion it has no minimum and no animation. It lives in `components/ly/shell/LySplash.vue`.
+On the first page load of a browser session Workbench keeps its own loading picture (the same as the domain's loading screen) until the shop's data, the departments and the first page are in and the first photo has decoded, and at least 1.2 s after the visit began, so the ring turns once; it is always gone by 4 s and never shows again in that session. With reduced motion it has no minimum and no animation. It lives in `components/ly/shell/LySplash.vue`.
 
-## Deals shows only some pieces
+## Price drops shows only some tools
 
-Deals lists the pieces that have a saving. Give the other pieces a discount, or find them on their collection page and in search.
+Price drops lists the tools that have a live saving, the biggest first. Give other tools a discount, or find them in their department and in search. Without any saving, the spec strip, the phone menu and the home leave Price drops out.
 
-## Shop ⌄ doesn't open on hover
+## Departments doesn't open on hover
 
-That is by design: Shop ⌄, the search and the menus open on a click and close on a second click, Esc, a click outside or a page change.
+That is by design: Departments and the menus open on a click and close on a second click, Esc, a click outside or a page change; the filter dropdowns open on a click and close on a second click, Esc or a click outside.
 
 ## The opening hours are missing
 
-They are read from the pickup point's note, as a time range: `8:00-18:00`, `8:00–18:00` or `8:00 to 18:00`, else from the shop info's hours line. Write them that way. Without a range, the hours are left out everywhere; nothing is guessed.
+They are read from the pickup point's note, as a time range: `8:00-18:00`, `8:00–18:00` or `8:00 to 18:00`, else from the shop info's hours line. Write them that way. They show on the product page's pickup line, About and Contact. Without a range, the hours are left out everywhere; nothing is guessed. The Pickup point page's "When to collect" comes from the Pickup way's own days and windows instead.
 
-## There is no city under the wordmark
+## The strip says "Pickup available" instead of a city
 
-The city comes from the shop info's address (its locality), else from the pickup point's city. Fill it in the Selldone dashboard; no release is needed.
+The city comes from the pickup point's own address in the Pickup delivery way. Fill it in the Selldone dashboard; no release is needed.
 
 ## Checkout shows no time windows
 
@@ -127,17 +127,19 @@ Neither the shop info nor the pickup point has a location. Set the shop's locati
 ## Filters are missing, or a spec key never becomes a filter
 
 - Specs must be **flat**, plus `spec_order`. A nested spec is not shown anywhere.
-- A key whose every value is longer than 80 characters, or that has one value longer than 30 characters, is a note, not a filter: it stays in the product page's Additional information. Keys with two or more different values come first. Price is always there, and On offer when something on the page has a saving.
+- In a department, a key becomes a filter only when at least half of its tools have it, with 2 to 12 different values, none longer than 40 characters, and (with four tools or more) not a different value on every tool. A key that fails stays in the product page's spec sheet. The kit rows, "Included Items" and "Tool Platform" are never filters.
+- Outside a department, the spec filters are only the power source and the voltage; Brand, Kit or bare tool, Price and On offer come from the products there too.
+- Brand shows with two brands or more, Kit or bare tool only when the list has kits or bare tools, Price when the prices differ, and On offer when something on the page has a saving.
 
 See [Shop Requirements](Shop-Requirements#specs-and-filters).
 
-## The quick view says "Choose options"
+## A card says "Choose options"
 
-The product has variants. The quick view sends the shopper to the product page, where the options are chosen. This is by design.
+The product has variants. The card's Add sends the shopper to the product page, where the options are chosen. This is by design.
 
 ## Checkout says "This shop is not taking payment right now"
 
-The shop has no payment method for this currency. Add one in the Selldone dashboard (cash on delivery is fine). Workbench shows this line instead of a Place order button that opens an empty window; the bag is kept.
+The shop has no payment method for this currency. Add one in the Selldone dashboard (cash on delivery is fine). Workbench shows this line instead of a Place order button that opens an empty window; the cart is kept.
 
 ## About, Terms, Privacy or FAQ say "Sample text"
 
@@ -157,7 +159,7 @@ That is by design: with `themeSwitcher: "showcase"` it shows only on the Layout'
 
 ## A palette changes the buttons but the page keeps the brand colours
 
-Every palette re-tints the whole page (bands, plates, lines, words, the dark top bar and footer) through `components/ly/ly-family.ts`, which builds the family from the palette's seed in `LY_SEEDS` (from `skins/workbench/skin.json`). A palette is added in `skins/workbench/skin.json` (`palettes.list`: an id, a name and a seed), then `node scripts/skin-apply.mjs` writes its action colours and the switcher shows it; a palette without a seed is refused there.
+Every palette re-tints the whole page (bands, plates, lines, words, the dark service strip and footer) through `components/ly/ly-family.ts`, which builds the family from the palette's seed in `LY_SEEDS` (from `skins/workbench/skin.json`). A palette is added in `skins/workbench/skin.json` (`palettes.list`: an id, a name and a seed), then `node scripts/skin-apply.mjs` writes its action colours and the switcher shows it; a palette without a seed is refused there.
 
 ## Selldone's default purple appears in some places
 
@@ -169,11 +171,11 @@ The shop has custom header or footer code in Selldone. A shop with its own code 
 
 ## I edited `style/ly/*.css` and my change was lost
 
-Those files are generated from the mockup by `(the base's own stylesheets)`. Put the change in `style/ly-layout.scss` instead. See [Customize](Customize#styles).
+`base.css`, `pages.css`, `look.css` and `variants.css` are the base's own stylesheets (`layout-base`), shared by every Layout made from it, so a change there belongs in the base (`BASE.md`), not in one Layout. Put a Workbench change in Workbench's own `style/ly/wb.css` or `style/ly/wb-pages.css` (loaded last), or in `style/ly-layout.scss`. See [Customize](Customize#styles).
 
 ## A corner looks round next to a sharp one
 
-Workbench keeps one shape language: a circle for round things, 8 px for panels and photos, 4 px for inner parts, square only where a band meets the window's edge. A part that breaks it is usually one of Selldone's own pieces, or a new rule of yours: map it onto `--ly-r-pn` or `--ly-r-in` in `style/ly-layout.scss`, and run `scripts/shape-check.cjs` (see [Theme and colours](Theme-and-colours#checks)).
+Workbench keeps one shape language: a circle for round things, 6 px for panels, cards and photos, 4 px for inner parts, square only where a band meets the window's edge. A part that breaks it is usually one of Selldone's own pieces, or a new rule of yours: map it onto `--ly-r-pn` or `--ly-r-in` in `style/ly/wb.css`, `wb-pages.css` or `style/ly-layout.scss`, and run `scripts/shape-check.cjs` (see [Theme and colours](Theme-and-colours#checks)).
 
 ## A product page shows a plain purple page in a headless test
 
@@ -185,7 +187,7 @@ A headless browser opening a `/product/` link directly gets Selldone's SEO page.
 
 ## Sticky parts don't stick
 
-Vuetify's `.v-application` has `overflow: hidden`, which stops anything sticking. `style/ly-layout.scss` switches it to `overflow: clip` (the header and the product page's buy column stick); keep that rule if you restyle the page.
+Vuetify's `.v-application` has `overflow: hidden`, which stops anything sticking. `style/ly-layout.scss` switches it to `overflow: clip` (the header and the product page's gallery stick); keep that rule if you restyle the page.
 
 ## GitHub blocks the push: "Mapbox Secret Access Token"
 
@@ -193,7 +195,7 @@ Selldone's storefront history contains Selldone's **public** Mapbox browser key 
 
 ## A word stays in English after picking another language
 
-If it is your shop's data (a product, collection, unit, pros, spec or article), translate it in the Selldone dashboard. If Workbench writes it, it is a string not yet wrapped in `t()`: wrap it with a new `workbench.…` key, add the key to `ly.en.ts` and to each `workbench.<code>.ts` (Arabic: `ly.ar.ts`), then build and release. See [Customize](Customize#languages).
+If it is your shop's data (a product, department, brand, unit, pros, spec or article), translate it in the Selldone dashboard. If Workbench writes it, it is a string not yet wrapped in `t()`, or a `wb.…` word that language does not have yet: wrap it with a new `wb.…` key and give it that language (Arabic: the skin's `words.ar` in `skins/workbench/skin.json`, then `node scripts/skin-apply.mjs`; another language: its `ly.<code>.ts`), then build and release. See [Customize](Customize#languages).
 
 ## I can't see the Arabic pages on my dev server
 

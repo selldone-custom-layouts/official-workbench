@@ -56,9 +56,9 @@ The repository ships with `VITE_APP_SAMPLE_SHOP_NAME=toolino-Nz2AovCw`, the show
 
 ## 4. Your name, photos and theme
 
-- **Name:** the wordmark is your **shop's title**, drawn by `components/ly/LyLogo.vue` in Saira Condensed with its first letter in capitals, and your shop's **city** in small spaced capitals under it; a long title steps the size down so it never leaves the header. The hero's first line and the footer's name are the same title. Change the title in the Selldone dashboard and the Layout follows. `BRAND.name` in `components/kalio/kalio-brand.ts` is `null`; a string there replaces the shop's title everywhere the storefront names the shop.
+- **Name:** the wordmark is your **shop's title**, drawn by `components/ly/LyLogo.vue` in Saira Condensed in capitals, beside the bolt mark and over Workbench's line "Tools · spec sheets · parts"; a long title steps the size down so it never leaves the header. The footer's name and the copyright are the same title. Change the title in the Selldone dashboard and the Layout follows. `BRAND.name` in `components/kalio/kalio-brand.ts` is `null`; a string there replaces the shop's title everywhere the storefront names the shop.
 - **Mark:** the tab icon and the shop's avatar on order messages are drawn from the title's first letter, a capital in Saira Condensed on the family's dark (`markFor` in `components/kalio/kalio-brand.ts`, `components/ly/ui/LyMark.vue`). They are inline, so there is no image file to replace.
-- **Photos:** the eight photo slots read `skins/workbench/photos/<slot>.webp`, and each collection's photo reads `skins/workbench/photos/col-<slug of its title>.webp` (its address name is tried too). Without a file, a slot shows its designed fallback (the family tint with a line drawing, or your own products as cut-outs). The repository ships the photos made for Toolino: the slots it fills, and the collection photos (none yet). Replace or remove them for your own. The names and sizes are in [Customize](Customize#photos).
+- **Photos:** the five photo slots read `skins/workbench/photos/<slot>.webp`: `hero` and `hero-sq` (the hero, wide and square), `promo-battery` and `promo-delivery` (the two photo promos) and `about` (the top of the About page). Without a file, the hero shows the family's darkest band behind its words, a promo is left out and About shows your own products as cut-outs. Departments show their own image from Selldone (else their best seller's photo); only the About page's collection panels read `skins/workbench/photos/col-<slug of its title>.webp` (its address name is tried too), and the repository ships none. The repository's 5 photos were made for Toolino: replace or remove them for your own. The names and sizes are in [Customize](Customize#photos).
 - **Theme:** `components/ly/ly-theme.settings.ts`, the one file for colours, dark or light and the visitor switcher. See [Theme and colours](Theme-and-colours).
 
 ## 5. Run it
@@ -67,7 +67,7 @@ The repository ships with `VITE_APP_SAMPLE_SHOP_NAME=toolino-Nz2AovCw`, the show
 npm run serve
 ```
 
-Open <http://localhost:9180>. Check the home, a collection, a product page, the bag, the checkout and the account against your shop. If a section is missing or a product sits on a square, see [Shop Requirements](Shop-Requirements).
+Open <http://localhost:9180>. Check the home, a department, a product page, the cart, the checkout and the account against your shop. If a section is missing or a product sits on a square, see [Shop Requirements](Shop-Requirements).
 
 ## 6. Give the Layout your identity
 
@@ -77,8 +77,8 @@ In `manifest.json`:
 {
   "deploy_server": "https://layouts.selldone.com",
   "deploy_path": "",
-  "package": "myshop-classic",
-  "name": "Myshop Classic",
+  "package": "myshop-workbench",
+  "name": "Myshop Workbench",
   "version": "1.0.0",
   "storefront": true,
   "backoffice": false,

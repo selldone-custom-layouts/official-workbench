@@ -32,24 +32,32 @@
 
 **Workbench Pro Tools** — A spec-first pro tool counter, dark by default: a Departments mega menu of spec values, a scoped search, a strip of live spec values, battery platforms, price-drop bento, kit or bare tool, spec cards, a department spec table with a filter bar, a product page that leads with the full spec sheet and a table against similar tools, compare and the whole checkout.
 
-- **one colour family**: the palette's hue gives every ground (the white page, its soft tint bands, the plates, the lines, the words, the dark top bar and footer) and the one action colour (Hi-vis orange `#bb4900` by default), so a palette or a custom colour re-tints the whole page;
-- Saira Condensed for headings, the wordmark and numbers set large, over IBM Plex Sans for reading, buttons and the nav;
+- **one colour family**: the palette's hue gives every ground (the dark page or the white one, the soft tint bands, the plates, the lines, the words, the dark service strip and footer) and the one action colour (Hi-vis orange by default: `#c4500f` in dark mode, `#bb4900` in light), so a palette or a custom colour re-tints the whole page;
+- Saira Condensed for headings, the wordmark and prices, over IBM Plex Sans for reading and buttons, with IBM Plex Mono for the specifications, kickers and section numbers;
 - **one shape language**: circles for round things, 6 px panels and photos, 4 px inner parts; square only where a band meets the window's edge; focus rings inside the box, one per control;
-- photography in every slot (the shop's own photos, with designed fallbacks drawn from the shop's own products);
+- the shop's products on a white plate (a light neutral in dark mode); five photo slots (the hero, wide and square, the battery and delivery promos, About), each with a fallback that never shows an empty box (the hero on the family's darkest band, a promo left out, About with the shop's own products as cut-outs);
 - flat buttons, hover changes the colour only, no line under any word or icon;
 - dark by default, with the other mode in the same family; a **Theme** row in the footer on the showcase shop: Hi-vis orange, Steel blue, Moss, Brick, a **Custom colour** and Light / Dark;
 - it says **cart**; every word it writes is in English and Arabic (right to left).
 
 It runs on **[workbench.selldone.shop](https://workbench.selldone.shop)**, one domain of the Selldone shop Toolino (Selldone lets each domain of a shop carry its own Layout; the shop's default and its other domains keep theirs).
 
-Everything is read live from the shop: its title (drawn as the wordmark), collections, products, prices and savings, delivery ways with their days, fees and time windows, the pickup point and its hours, the way to pay, the articles. Nothing about Toolino is written in the code, so another shop that imports the Layout gets its own data. Selldone's own bag, checkout, payments and orders keep working underneath.
+Everything is read live from the shop: its title (drawn as the wordmark), departments with their images, products with their brands, SKUs and specs (the filters, the key specs, kit or bare tool, the battery platforms and the batteries that fit all come from the products' own spec), prices and savings, delivery ways with their days, fees and time windows, the pickup point and its hours, the way to pay, the articles. Nothing about Toolino is written in the code, so another shop that imports the Layout gets its own data. Selldone's own cart, checkout, payments and orders keep working underneath.
 
 ## The home
 
 | # | Section | Variant | What it shows |
 | --- | --- | --- | --- |
-| 1 | `hero` | `split` | The shop's name and line on the left; the counter photo bleeding to the right edge of the frame, a framed inset across the seam with the best seller, the three most-ordered collections set large on the photo's dark corner (from Pralino). |
-| 2 | `journal` | `photo` | The four newest posts beside a tall photo with the big word 'Journal' (from Pralino; best last). |
+| 1 | `wb-hero` | `photo` | Workbench: the full photo with the eyebrow, the line, Shop all tools and Compare (no finder: the header's search and the filters do the finding). |
+| 2 | `wb-rail` | `icons` | Workbench: every department with its own image on a round plate. |
+| 3 | `wb-platforms` | `cards` | Workbench: the battery platforms the products' own spec names, each with a battery, two tools on it, Batteries and Tools on it. |
+| 4 | `wb-drops` | `bento` | Workbench: price drops: the biggest saving set large beside eight spec cards; only with live offers. |
+| 5 | `wb-kitbare` | `split` | Workbench: kit or bare tool: two panels of three tools each; only when the spec has both. |
+| 6 | `wb-sidebyside` | `table` | Workbench: the three best sellers of the biggest department side by side, one row per filter key, and Open the full comparison. |
+| 7 | `wb-specrows` | `two` | Workbench: two departments ranked by their key spec, six tools each with the value set large. |
+| 8 | `wb-duo` | `photos` | Workbench: two photo promos: batteries that fit (only with a platform) and how delivery works. |
+| 9 | `wb-brands` | `grid` | Workbench: the products' brands as tiles with the departments each covers. |
+| 10 | `wb-notes` | `rows` | Workbench: field notes: the four newest posts as dated rows. |
 
 A section the shop has no data for hides itself; tint bands alternate with white.
 
@@ -58,7 +66,7 @@ A section the shop has no data for hides itself; tint bands alternate with white
 | Desktop | Phone |
 | --- | --- |
 | ![Home on desktop](docs/screenshots/desktop-home.jpg) | ![Home on a phone](docs/screenshots/phone-home.jpg) |
-| ![A collection on desktop](docs/screenshots/desktop-category.jpg) | ![A collection on a phone](docs/screenshots/phone-category.jpg) |
+| ![A department on desktop](docs/screenshots/desktop-category.jpg) | ![A department on a phone](docs/screenshots/phone-category.jpg) |
 | ![A product on desktop](docs/screenshots/desktop-product.jpg) | ![A product on a phone](docs/screenshots/phone-product.jpg) |
 | ![The cart on desktop](docs/screenshots/desktop-cart.jpg) | ![The cart on a phone](docs/screenshots/phone-cart.jpg) |
 
@@ -69,7 +77,7 @@ Take them from the live shop once it is pinned: `node --use-system-ca scripts/do
 Every check runs one browser at a time against the shop, at 1440px, 1024px and 390px, dark and light, every palette and the custom colours #ffff00, #00ffff and #111111, and Arabic (right to left). Each is delivered at **TOTAL 0**.
 
 <!-- TESTS:START -->
-Not released yet. Before the first upload: `scripts/release.sh` step 5b (the production bundle through the live shop's own HTML). After the pin: the full suite on the live domain (`scripts/run-checks.sh https://workbench.selldone.shop <logs>`, or the fast runner with `scripts/fast-checks.config.mjs`) and the guest checkout walk (`scripts/checkout-walk.mjs`).
+1.0.0 (25 Nov 2026) on workbench.selldone.shop: the full fast-check suite at TOTAL 0 (ring, card-edge, corner, circle, contrast, cart, currency, box, i18n, text-col, shape, underline, variant) at 1440, 1024, 820 and 390 and the wide widths, dark and light, every palette and the custom colours, and Arabic; guest walks by truck and to the pickup point, each to Selldone's payment window at 1440, 1024, 820 and 390, nothing ordered; every language with a currency on eight pages with no page error; the production-bundle check OK, 275 files, the server copy verified. Each version's checks are in [`LAYOUT.md`](LAYOUT.md). Before an upload: `scripts/release.sh` step 5b (the production bundle through the live shop's own HTML). After the pin: the full suite on the live domain (`scripts/run-checks.sh https://workbench.selldone.shop <logs>`, or the fast runner with `scripts/fast-checks.config.mjs`) and the guest checkout walk (`scripts/checkout-walk.mjs`).
 <!-- TESTS:END -->
 
 ## Photos
@@ -81,7 +89,7 @@ Not released yet. Before the first upload: `scripts/release.sh` step 5b (the pro
 | promo-battery | `skins/workbench/photos/promo-battery.webp` | 1280 × 720 | yes |
 | promo-delivery | `skins/workbench/photos/promo-delivery.webp` | 1280 × 720 | yes |
 | about | `skins/workbench/photos/about.webp` | 1440 × 960 | yes |
-| each collection | `skins/workbench/photos/col-<slug of its title>.webp` | 1040 × 780 | 0 file(s); a collection without one shows its best sellers on a plate |
+| each collection | `skins/workbench/photos/col-<slug of its title>.webp` | 1040 × 780 | 0 file(s); departments show their own image from Selldone, and only the About page's panels read these (a collection without one shows its best sellers there) |
 
 ## Use it on your shop
 
@@ -123,10 +131,12 @@ Leave `LAYOUT_ID` out on the first upload; use the id printed after it from then
 | Generated from the skin (never edit) | `components/ly/skin.gen.ts`, `style/ly-skin.gen.scss`, `manifest.json`, `selldone-layout.json`, `.env`, `scripts/loading/config.json`, `checks/` |
 | Your theme (palette, brand colour, mode, switcher) | [`components/ly/ly-theme.settings.ts`](components/ly/ly-theme.settings.ts) |
 | The colour family | [`components/ly/ly-family-core.ts`](components/ly/ly-family-core.ts) (maths), [`ly-family.ts`](components/ly/ly-family.ts) (painting) |
-| The look | [`style/ly/`](style/ly/) (`base.css`, `pages.css`, `look.css`, `variants.css`), [`style/ly-layout.scss`](style/ly-layout.scss), [`style/ly-sd.scss`](style/ly-sd.scss) |
+| The look | Workbench's own [`style/ly/wb.css`](style/ly/wb.css) (the shell and the spec cards) and [`style/ly/wb-pages.css`](style/ly/wb-pages.css) (the home, the listing, the product page and the pages); the base's [`style/ly/`](style/ly/) (`base.css`, `pages.css`, `look.css`, `variants.css`), [`style/ly-layout.scss`](style/ly-layout.scss), [`style/ly-sd.scss`](style/ly-sd.scss) |
 | Header, cart drawer, footer, splash | [`components/ly/shell/`](components/ly/shell/) |
-| Home and its sections | [`components/ly/home/`](components/ly/home/) (`LyHome.vue`, `sections.json`, `sections/`) |
-| Words (English and Arabic) | [`components/kalio/i18n/ly.en.ts`](components/kalio/i18n/ly.en.ts), [`ly.ar.ts`](components/kalio/i18n/ly.ar.ts); the skin's own words in `skin.json` "words" |
+| Spec cards, listing, product page | [`components/ly/ui/LyCard.vue`](components/ly/ui/LyCard.vue), [`components/ly/shop/LyListing.vue`](components/ly/shop/LyListing.vue), [`components/ly/product/`](components/ly/product/) |
+| Home and its sections | [`components/ly/home/`](components/ly/home/) (`LyHome.vue` draws the skin's order; `sections.json` is the library) and [`components/ly/workbench/home/`](components/ly/workbench/home/) (Workbench's sections, one component each, with `wb-home.ts`) |
+| Workbench's reads and pages | [`components/ly/workbench/wb.ts`](components/ly/workbench/wb.ts) (brands, kit or bare tool, battery platforms, the batteries that fit, a department's filters, key specs, the spec strip), [`components/ly/workbench/pages/`](components/ly/workbench/pages/) (Brands, Pickup point, Delivery and returns), `WbNoteRows.vue` (the field notes' rows) |
+| Words (English and Arabic) | [`components/kalio/i18n/ly.en.ts`](components/kalio/i18n/ly.en.ts), [`ly.ar.ts`](components/kalio/i18n/ly.ar.ts); Workbench's `wb.*` words at their call sites in English, in `skin.json` "words" in Arabic, with the skin's other words there |
 | Release notes, Layout id, checks of each version | [`LAYOUT.md`](LAYOUT.md) |
 | The base this Layout is a skin of | [`BASE.md`](BASE.md) |
 | Checks and release tooling | [`scripts/`](scripts/) (`run-checks.sh`, `fast-checks.config.mjs`, `release.sh`, `prod-check.mjs`, `checkout-walk.mjs`, `publish-github.sh`) |

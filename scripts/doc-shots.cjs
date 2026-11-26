@@ -150,8 +150,10 @@ async function shoot(phone, mode, jobs, after) {
     ],
   ]);
   // the cover: the desktop home and the phone home on the brand family's plate tint, side by side
-  const desk = await sharp(path.join(OUT, "desktop-home.jpg")).resize(1760, 1100).toBuffer();
-  const ph = await sharp(path.join(OUT, "phone-home.jpg")).resize(476, 1030).toBuffer();
+  /* the cover shows what a visitor sees first: the dark shots when the skin's default mode is dark (Workbench) */
+  const FIRST = SK.palettes.mode === "dark" ? "dark" : "home";
+  const desk = await sharp(path.join(OUT, `desktop-${FIRST}.jpg`)).resize(1760, 1100).toBuffer();
+  const ph = await sharp(path.join(OUT, `phone-${FIRST}.jpg`)).resize(476, 1030).toBuffer();
   await sharp({ create: { width: 2400, height: 1260, channels: 3, background: PLATE } })
     .composite([{ input: desk, left: 70, top: 80 }, { input: ph, left: 1880, top: 115 }])
     .jpeg({ quality: 84 })

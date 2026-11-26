@@ -6,18 +6,18 @@ An AI coding agent (for example **Claude Code** or **OpenAI Codex**) can set Wor
 
 | You need | Why | Where |
 | --- | --- | --- |
-| A Selldone shop with collections (categories) and products | The Layout shows your live data | [selldone.com](https://selldone.com) |
+| A Selldone shop with departments (categories) and products with a brand, an SKU and a flat spec | The Layout shows your live data: the departments, the brands and the spec drive the menus, the filters and most home sections | [selldone.com](https://selldone.com) |
 | Your shop's **OAuth client id**, set up for the shop | Shopper sign-in. Without it, sign-in leaves for Selldone and shows an error. **Do this first.** | Shop dashboard (the shop's login / OAuth client settings), or the Selldone MCP connector (`selldone_shop_client_list`, `selldone_shop_client_create`) |
 | Your shop's **handle** (the name in `name.myselldone.com`) and **shop id** | The agent uses them in `.env` and when attaching | Shop dashboard |
-| Your shop's title and address | The title is drawn as the wordmark (with a capital first letter) and opens the hero; the city from your address sits under the wordmark | Shop dashboard |
-| Your theme | One file for the colours | You choose: a palette (`hivis`, `steel`, `moss`, `brick`) or a brand colour `#RRGGBB`, and light or dark. The whole page takes the colour's family, not only the buttons |
+| Your shop's title and address | The title is drawn as the wordmark (in capitals, beside the bolt mark) and names the shop in the footer, the copyright and the page titles; the address shows on Contact, About and the product page's pickup line | Shop dashboard |
+| Your theme | One file for the colours | You choose: a palette (`hivis`, `steel`, `moss`, `brick`) or a brand colour `#RRGGBB`, and dark (the default) or light. The whole page takes the colour's family, not only the buttons |
 | A domain to try it on | Workbench goes live on one domain first; the whole shop only when you say | A domain of your shop, for example `shop.example.com` (see [Go Live](Go-Live)) |
 | A GitHub account | Your own copy (fork) of this repository | [github.com](https://github.com) |
 | A computer with **Git**, **Node.js 22.15 or newer**, **Python 3** (as `python`) and **Bash** (Git Bash on Windows) | Building and packaging | — |
 | **Playwright** with its Chromium, installed anywhere on that computer | Every release loads the built bundle in a headless browser before it uploads (step 5b of `scripts/release.sh`); the checks use it too | `npm i playwright` and `npx playwright install chromium` in a folder of your choice |
 | An AI coding agent that can run terminal commands | Does the work | Claude Code, Codex… |
 | Optional: the **Selldone MCP connector** for your shop | Lets the agent attach the Layout and set your Home page for you | [selldone.com/mcp/connections](https://selldone.com/mcp/connections) |
-| Optional: your own **photos** for the photo slots | The repository ships the 14 photos made for Toolino; you can replace them, or remove them to get each slot's designed fallback | Made by you, with the exact names and sizes in [Customize](Customize#photos) |
+| Optional: your own **photos** for the photo slots | The repository ships the 5 photos made for Toolino (the hero, wide and square, the battery and delivery promos, About); you can replace them, or remove them to get each slot's fallback | Made by you, with the exact names and sizes in [Customize](Customize#photos) |
 
 **Your part.** Only you should do these, and the agent will ask you when the time comes:
 
@@ -37,8 +37,8 @@ Set up the Selldone custom Layout "Workbench Pro Tools" on my Selldone shop.
 My shop handle: {SHOP_HANDLE}        (as in {SHOP_HANDLE}.myselldone.com)
 My shop id: {SHOP_ID}
 My GitHub account: {GITHUB_USER}
-New Layout package name (lowercase, permanent, unique to me): {PACKAGE}   e.g. myshop-classic
-My theme: {THEME}   e.g. palette "hivis", light   or   brandColor "#F5C400", dark
+New Layout package name (lowercase, permanent, unique to me): {PACKAGE}   e.g. myshop-workbench
+My theme: {THEME}   e.g. palette "hivis", dark   or   brandColor "#F5C400", light
 Where it goes live first: {DOMAIN}   one domain of my shop, e.g. shop.example.com
 (The whole shop only when I say so.)
 Playwright on this computer: {PLAYWRIGHT}   the folder that holds node_modules/playwright
@@ -59,22 +59,22 @@ Then:
    Keep https://github.com/selldone/storefront as a fetch-only "upstream".
 2. npm install --force. Put my shop in .env: VITE_APP_SAMPLE_SHOP_NAME={SHOP_HANDLE},
    and my currency, country and language. Run the dev server (npm run serve, port 9180) and
-   check the home, a collection, a product page, the bag and the checkout against my shop.
+   check the home, a department, a product page, the cart and the checkout against my shop.
    Compare my shop's data with docs/wiki/Shop-Requirements.md and tell me what is missing
-   (cut-out photos, units, pros, flat spec, collection descriptions, delivery ways with their
-   days and windows, the pickup note's hours, the shop's address, city, location and open days,
-   articles with covers, FAQ, About/Terms/Privacy) instead of hard-coding anything. Do not
+   (cut-out photos, brands, SKUs, a flat spec with short values, the spec rows Workbench reads
+   by name (Power Source, Voltage, Battery Included or Power Package, Tool Platform, Included
+   Items), pros, department images and descriptions, delivery ways with their days and windows,
+   a pickup point with its city and the hours in its note, the shop's address, location and open
+   days, articles with covers, FAQ, About/Terms/Privacy) instead of hard-coding anything. Do not
    change my shop's data without asking me.
-3. Name: Workbench draws my shop's title as its wordmark, with my city under it. Keep BRAND.name
-   null in components/kalio/kalio-brand.ts unless I ask for a different name.
-   Photos: the photo slots read skins/workbench/photos/<slot>.webp and each collection reads
-   skins/workbench/photos/col-<slug of its title>.webp (names in components/ly/pr-photos.ts
-   and docs/wiki/Customize.md); a slot without its file shows its designed fallback. The 14
-   photos in the repository were made for Toolino: the eight slot photos, and six collection
-   photos (none yet). Remove the six
-   col-*.webp unless my collections have the same names and I want those photos. Ask
-   me whether to keep, replace or remove the eight slot photos. Add only photos I give you,
-   with the exact names and sizes.
+3. Name: Workbench draws my shop's title as its wordmark, in capitals beside the bolt mark. Keep
+   BRAND.name null in components/kalio/kalio-brand.ts unless I ask for a different name.
+   Photos: the five photo slots read skins/workbench/photos/<slot>.webp (hero, hero-sq,
+   promo-battery, promo-delivery, about; names in components/ly/ly-photos.ts, the skin's
+   "photos" and docs/wiki/Customize.md); a slot without its file shows its fallback.
+   Departments show their own image from Selldone, and the repository ships no col-*.webp.
+   The 5 photos in the repository were made for Toolino. Ask me whether to keep, replace or
+   remove them. Add only photos I give you, with the exact names and sizes.
 4. Theme: edit only components/ly/ly-theme.settings.ts, as AGENTS.md "Theme" says.
    Set my palette or brandColor (with textOnBrand), and mode. Keep themeSwitcher "showcase"
    unless I asked for my visitors to have the switcher ("on") or none ("off").
@@ -91,8 +91,8 @@ Then:
    PW={PLAYWRIGHT}/node_modules/playwright/index.js SELLDONE_CLI_SRC=<cli clone> \
      bash scripts/release.sh 1.0.0 desk
    Step 5b of release.sh loads the built bundle through a live shop's own HTML
-   (SHOP_URL, by default https://workbench.selldone.shop) and walks home, a collection, a
-   product, the journal, a post, the bag and the checkout; it must print PROD-CHECK OK, or
+   (SHOP_URL, by default https://workbench.selldone.shop) and walks home, a department, a
+   product, the field notes, a post, the cart and the checkout; it must print PROD-CHECK OK, or
    nothing is uploaded. Read my new Layout id (printed after this first upload), then verify
    with node --use-system-ca scripts/kalio-verify-deploy.mjs <cli root> <layout id> dist/app:
    extracting false, error null, js_match and css_match true. Every later release:
@@ -119,9 +119,9 @@ login modes). Do not place real orders. Run browser checks one at a time.
 1. **Checks sign-in:** the shop's OAuth client, before anything else.
 2. **Forks and clones** the repository, fetches Selldone's six modules (`npm run setup`, into `modules/`) and applies the two patches in `patches/`.
 3. **Installs and configures** `.env` for your shop, then runs the dev server on port 9180. In development the Layout reads your shop's public data from Selldone.
-4. **Checks your data** against [Shop Requirements](Shop-Requirements): cut-out product photos, units, pros, flat specs, collection descriptions, delivery ways with their days and windows, the pickup note's hours, the shop's address, city, location and open days, a payment method, articles with covers, FAQ and the shop's pages.
-5. **Leaves the name to your shop:** the wordmark, the hero's first line, the footer's name, the tab icon and the page titles come from your shop's title (`BRAND.name` stays `null` in `components/kalio/kalio-brand.ts`).
-6. **Sorts out the photos** in `skins/workbench/photos/`: keeps, replaces or removes Toolino's 14 as you say, and adds yours with the exact names (see [Customize](Customize#photos)).
+4. **Checks your data** against [Shop Requirements](Shop-Requirements): cut-out product photos, brands, SKUs, flat specs with short values and the spec rows Workbench reads by name (Power Source, Voltage, Battery Included or Power Package, Tool Platform, Included Items), pros, department images and descriptions, delivery ways with their days and windows, a pickup point with its city and hours, the shop's address, location and open days, a payment method, articles with covers, FAQ and the shop's pages.
+5. **Leaves the name to your shop:** the wordmark, the footer's name, the copyright, the tab icon and the page titles come from your shop's title (`BRAND.name` stays `null` in `components/kalio/kalio-brand.ts`).
+6. **Sorts out the photos** in `skins/workbench/photos/`: keeps, replaces or removes Toolino's 5 as you say, and adds yours with the exact names (see [Customize](Customize#photos)).
 7. **Sets your theme** in `components/ly/ly-theme.settings.ts` (see [Theme and colours](Theme-and-colours)).
 8. **Sets your identity** in `manifest.json`: the package name, a display name, a description and a first version.
 9. **Releases** with `scripts/release.sh`: build, SVG flattening, safety checks, the production-bundle check, packaging, upload with the official CLI and a server check. See [Build and Upload](Build-and-Upload).
@@ -130,12 +130,14 @@ login modes). Do not place real orders. Run browser checks one at a time.
 
 ## 4. Check the result yourself
 
-- Open your domain. You should see a dark top bar with your opening hours and the way to pay, a white header with your shop's title as a centred serif wordmark and your city under it, then the hero: your shop's name and the hero's line (the skin's words) beside the hero photo running to the window's edge, a framed photo across the seam and your three most-ordered collections on the photo's dark corner. Then "<shop> in numbers" on a soft tint band. Not Selldone's default home.
-- If you picked another palette or a brand colour, the bands, plates, the top bar and the footer take its hue too, not only the buttons.
-- Tap **Add to bag** on a card: it becomes "− 1 +" in place, and the bag's count goes up.
+- Open your domain. You should see a dark page (unless you chose light) with the dark service strip (door delivery, pickup and pay on delivery only when your shop offers them; Track order, Delivery and returns, the language and currency pill), the header with the bolt mark, your shop's title in capitals, Departments, the search with its department scope, compare, saved tools, the account and the cart with its total, the spec strip of your power sources and voltages, then the full-photo hero ("Find the tool by the numbers", Shop all tools and Compare) and the rail of your departments. Not Selldone's default home.
+- Open Departments: every department with its image and quick links from its own spec values.
+- If you picked another palette or a brand colour, the bands, plates, the service strip and the footer take its hue too, not only the buttons.
+- Tap **Add** on a card: it becomes "− 1 +" in place, and the cart's count and total in the header go up.
+- Open a department: the filter bar has dropdowns from your tools' own spec, and a wide screen shows the spec table first.
 - Tap the account, then Sign in: the sign-in sheet opens with your shop's own ways in. It should never end on an error page at Selldone.
-- Open the bag from the header, then Checkout: the step pills, your delivery ways as cards, and their time windows.
-- A product sitting on a white or coloured square inside its plate is a photo with its own ground: use a cut-out (see [Shop Requirements](Shop-Requirements#products)).
+- Open the cart from the header, then Checkout: the step pills, your delivery ways as cards, and their time windows.
+- A product sitting on a coloured square inside its white plate (or a white square on the light plate of dark mode) is a photo with its own ground: use a cut-out (see [Shop Requirements](Shop-Requirements#products)).
 - About, Terms, Privacy and FAQ show "Sample text" until you write those pages in Selldone.
 - If something is off, see [Troubleshooting](Troubleshooting).
 
@@ -144,7 +146,7 @@ login modes). Do not place real orders. Run browser checks one at a time.
 - Type a password or a 2FA code, or print or store a token.
 - Change your shop's settings or data without asking (payments, delivery ways, guest checkout, login modes, products).
 - Place a real order.
-- Hard-code your products, prices, collections, hours or delivery ways into the Layout. A gap in your data is reported to you, not filled in the code.
+- Hard-code your products, brands, prices, departments, specs, hours or delivery ways into the Layout. A gap in your data is reported to you, not filled in the code.
 - Reuse a version number, or pin `latest`.
 - Upload a build whose production-bundle check failed.
 - Move the shop default when you asked for one domain.
@@ -152,7 +154,7 @@ login modes). Do not place real orders. Run browser checks one at a time.
 ## Tips for working with the agent
 
 - Let it work on its own: the prompt has everything it needs. Answer only the sign-in, photo and attach steps.
-- To change the colours later, ask in plain words ("make it dark", "use the rose theme", "my brand colour is #F5C400"). The agent edits one file and releases a new version.
+- To change the colours later, ask in plain words ("make it light", "use the steel blue theme", "my brand colour is #F5C400"). The agent edits one file and releases a new version.
 - If you change your mind about a design, ask for **2–3 mockups first**, then pick one.
 - Every new upload needs a **new version number**. Ask the agent to bump it each time.
 - Selldone limits how many requests one address may send in a minute: ask the agent to run its browser checks one at a time.
