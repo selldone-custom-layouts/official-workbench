@@ -1,4 +1,5 @@
-# Workbench Pro Tools — release notes
+#. 29 Nov: on GitHub (main aedfdfb) and the official catalog entry 23 now binds deploy 858 (published in the admin page after the owner typed the authenticator code) |
+Workbench Pro Tools — release notes
 
 **Workbench Pro Tools** (package `workbench-pro-tools`) is a Layout of the Selldone shop **Toolino** (xapi `toolino-Nz2AovCw`), built for **workbench.selldone.shop**. It is a skin of the Layout base (see [`BASE.md`](BASE.md)): everything that makes it this Layout is `skins/workbench/skin.json` and `skins/workbench/photos/`; the code, the flows and the checks are the base's.
 
