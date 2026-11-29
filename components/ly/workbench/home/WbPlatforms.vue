@@ -14,8 +14,8 @@
             <b><bdi>{{ x.name }}</bdi></b>
           </div>
           <div :class="['wb-pf-imgs', { solo: !x.tools.length }]">
-            <router-link :to="productTo(x.items[0])" class="wb-pic"><img :src="img(x.items[0])" alt="" loading="lazy" /></router-link>
-            <router-link v-for="q in x.tools.slice(0, 2)" :key="q.id" :to="productTo(q)" class="wb-pic"><img :src="img(q)" alt="" loading="lazy" /></router-link>
+            <router-link :to="productTo(x.items[0])" class="wb-pic"><img :src="img(x.items[0])" :srcset="pset(x.items[0])" alt="" loading="lazy" sizes="96px" @error="dropSrcset" /></router-link>
+            <router-link v-for="q in x.tools.slice(0, 2)" :key="q.id" :to="productTo(q)" class="wb-pic"><img :src="img(q)" :srcset="pset(q)" alt="" loading="lazy" sizes="64px" @error="dropSrcset" /></router-link>
           </div>
           <div class="wb-pf-a">
             <router-link :to="platTo(x)" class="btn sm wb-g">{{ t("wb.home.batteries", "Batteries") }}</router-link>

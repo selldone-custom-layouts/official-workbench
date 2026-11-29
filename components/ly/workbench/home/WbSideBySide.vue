@@ -13,7 +13,7 @@
         <div class="wb-mcmp-h" role="row">
           <span></span>
           <router-link v-for="p in trio" :key="p.id" :to="productTo(p)"
-            ><span class="wb-pic"><img :src="img(p)" alt="" loading="lazy" /></span><b><bdi>{{ shortTitle(p) }}</bdi></b><span class="money">{{ money(pv(p).now) }}</span></router-link
+            ><span class="wb-pic"><img :src="img(p)" :srcset="pset(p)" alt="" loading="lazy" sizes="56px" @error="dropSrcset" /></span><b><bdi>{{ shortTitle(p) }}</bdi></b><span class="money">{{ money(pv(p).now) }}</span></router-link
           >
         </div>
         <div v-for="r in rows" :key="r.key" :class="['wb-mcmp-r', { same: r.same }]" role="row">

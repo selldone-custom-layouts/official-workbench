@@ -12,7 +12,7 @@
 -->
 <template>
   <article v-if="variant === 'mini'" :class="['wb-mini', cls]">
-    <router-link :to="to" aria-hidden="true" class="wb-pic" tabindex="-1"><img :src="img" alt="" decoding="async" loading="lazy" @error="dropSrcset" /></router-link>
+    <router-link :to="to" aria-hidden="true" class="wb-pic" tabindex="-1"><img :src="img" :srcset="srcset" alt="" decoding="async" loading="lazy" sizes="72px" @error="dropSrcset" /></router-link>
     <div class="wb-mini-b">
       <router-link :to="to" class="wb-c-t"><bdi>{{ product.title }}</bdi></router-link>
       <div class="wb-price">

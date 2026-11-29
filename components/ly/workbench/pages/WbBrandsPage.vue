@@ -22,7 +22,7 @@
             <router-link v-for="c in b.cats" :key="c.id" :to="catTo(c, b.name)" class="chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
           </div>
           <div class="wb-br-p">
-            <router-link v-for="p in b.top" :key="p.id" :aria-label="p.title" :to="productTo(p)" class="wb-pic"><img :src="img(p)" alt="" loading="lazy" /></router-link>
+            <router-link v-for="p in b.top" :key="p.id" :aria-label="p.title" :to="productTo(p)" class="wb-pic"><img :src="img(p)" :srcset="pset(p)" alt="" loading="lazy" sizes="120px" @error="dropSrcset" /></router-link>
           </div>
           <router-link :to="brandTo(b.name)" class="btn sm">{{ t("wb.br.shop", "Shop {brand}", { brand: b.name }) }}<ly-icon name="arrow" /></router-link>
         </section>
@@ -38,7 +38,7 @@
 import LyIcon from "../../LyIcon.vue";
 import LyEmpty from "../../ui/LyEmpty.vue";
 import { bySells, catTitle, catTo as catRoute, loadDm, ly, productImage, productTo } from "../../ly";
-import { catalogueRoute } from "../../../kalio/kalio-catalog";
+import { catalogueRoute, dropSrcset, productSrcset } from "../../../kalio/kalio-catalog";
 import { brands, byBrand } from "../wb";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 
@@ -69,6 +69,11 @@ export default {
     img(p) {
       return productImage(p);
     },
+    /* the 128px copy or a resized one at the size it is shown, the full photo as the src */
+    pset(p) {
+      return productSrcset(p);
+    },
+    dropSrcset,
     brandTo(b) {
       return catalogueRoute({ brand: b });
     },

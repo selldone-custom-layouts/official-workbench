@@ -145,7 +145,7 @@
               </div>
               <div v-for="p in shown" :key="p.id + ':' + drawn" :style="{ '--c': cols.length }" class="wb-tr" role="row">
                 <router-link :to="productTo(p)" class="wb-td-t" role="cell"
-                  ><span class="wb-pic"><img :src="img(p, true)" alt="" loading="lazy" /></span
+                  ><span class="wb-pic"><img :src="img(p, true)" :srcset="pset(p)" alt="" loading="lazy" sizes="72px" @error="dropSrcset" /></span
                   ><span
                     ><span class="wb-brand"><bdi>{{ p.brand }}</bdi><template v-if="p.sku"> · <span dir="ltr">{{ p.sku }}</span></template></span><b><bdi>{{ shortTitle(p) }}</bdi></b
                     ><span v-if="kitOf(p)" :class="['wb-tag', kitOf(p).kind]">{{ kitOf(p).kind === "kit" ? t("wb.kit.kit", "Kit") : t("wb.kit.bare", "Bare tool") }}</span></span
@@ -197,7 +197,7 @@ import LyCard from "../ui/LyCard.vue";
 import LyAdd from "../LyAdd.vue";
 import WbNoteRows from "../workbench/WbNoteRows.vue";
 import { bySells, catOf, catTitle, catTo, closeLayer, ly, fmtDate, inCat, layer, loadDm, money, priceView, productImage, productTo, specGroups, specValue, toggleLayer } from "../ly";
-import { percentOff } from "../../kalio/kalio-catalog";
+import { dropSrcset, percentOff, productSrcset } from "../../kalio/kalio-catalog";
 import { journalPage, postRoute } from "../../kalio/pages/kalio-journal";
 import { currentCurrency, isRtl, regionState, signOf } from "../../region-switcher/region";
 import { breakable } from "../../bakini/fit-in-circle";
@@ -626,6 +626,11 @@ export default {
     img(p, big = false) {
       return productImage(p, big ? null : 128);
     },
+    /* the 128px copy or a resized one at the size it is shown, the full photo as the src */
+    pset(p) {
+      return productSrcset(p);
+    },
+    dropSrcset,
     topImg(c) {
       const top = bySells(inCat(c.id))[0];
       return top ? productImage(top, 128) : null;

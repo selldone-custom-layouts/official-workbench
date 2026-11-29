@@ -11,7 +11,7 @@
         >
         <div class="wb-hrow" data-shop-text>
           <router-link v-for="p in r.items" :key="p.id" :to="productTo(p)" class="wb-sv">
-            <span class="wb-pic"><img :src="img(p)" alt="" loading="lazy" /></span>
+            <span class="wb-pic"><img :src="img(p)" :srcset="pset(p)" alt="" loading="lazy" sizes="160px" @error="dropSrcset" /></span>
             <span class="wb-sv-k"><bdi>{{ r.k }}</bdi></span>
             <b class="wb-sv-v"><bdi>{{ specVal(p, r.k) || "—" }}</bdi></b>
             <span class="wb-sv-t"><bdi>{{ p.title }}</bdi></span>

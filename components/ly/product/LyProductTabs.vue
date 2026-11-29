@@ -24,7 +24,7 @@
         <div :style="{ '--n': trio.length }" class="wb-mcmp-h" role="row">
           <span></span>
           <router-link v-for="(x, i) in trio" :key="x.id" :class="{ me: !i }" :to="productTo(x)"
-            ><span class="wb-pic"><img :src="img(x)" alt="" loading="lazy" /></span><b><bdi>{{ shortTitle(x) }}</bdi></b><span class="money">{{ money(pv(x).now) }}</span></router-link
+            ><span class="wb-pic"><img :src="img(x)" :srcset="pset(x)" alt="" loading="lazy" sizes="56px" @error="dropSrcset" /></span><b><bdi>{{ shortTitle(x) }}</bdi></b><span class="money">{{ money(pv(x).now) }}</span></router-link
           >
         </div>
         <div v-for="r in rows" :key="r.key" :class="['wb-mcmp-r', { same: r.same }]" :style="{ '--n': trio.length }" role="row">
@@ -98,7 +98,7 @@ import { catFacets, fitsFor, inBoxOf, kitOf, shortTitle, specMap } from "../work
 import { bySells, ly, money, priceView, productImage, productTo } from "../ly";
 import { currentCurrency } from "../../region-switcher/region";
 import KalioReviews from "../../kalio/product/KalioReviews.vue";
-import { percentOff } from "../../kalio/kalio-catalog";
+import { dropSrcset, percentOff, productSrcset } from "../../kalio/kalio-catalog";
 import { prosOf, ratingNames, specGroups, specValue, unitOf } from "../ly";
 import { numberWord } from "./pd";
 import { EventBus } from "@selldone/components-vue/utils/events/EventBus.ts";
@@ -193,6 +193,11 @@ export default {
     img(x) {
       return productImage(x);
     },
+    /* the 128px copy or a resized one at the size it is shown, the full photo as the src */
+    pset(p) {
+      return productSrcset(p);
+    },
+    dropSrcset,
     /* "No reviews yet" in the buy box and the section bar scroll to their section. */
     open() {
       this.go("reviews");
